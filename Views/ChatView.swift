@@ -24,13 +24,13 @@ struct ChatView: View {
             // チャットメッセージ表示エリア
             ScrollViewReader { proxy in // iOS 14+
                 ScrollView {
-                    VStack(spacing: 12) {
+                    LazyVStack(spacing: 12) {
                         ForEach(viewModel.messages) { message in
                             ChatBubble(message: message, teacher: selectedTeacher)
                                 .id(message.id)
                         }
                         if viewModel.isAITyping {
-                            ChatBubble(message: ChatMessage(text: "...", sender: .ai), teacher: selectedTeacher)
+                            ChatBubble(message: ChatMessage(text: "...", sender: .tutor), teacher: selectedTeacher)
                         }
                     }
                     .padding(.horizontal)
@@ -48,13 +48,14 @@ struct ChatView: View {
         .navigationTitle(topic.name)
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
-            viewModel.startLesson(topic: topic, teacher: selectedTeacher) // 選択された先生を渡す
+            viewModel.startLesson(topic: topic, teacher: selectedTeacher)
         }
+        .onDisappear { viewModel.stop() }
     }
     
     private var headerView: some View {
         HStack {
-            Text("先生:")
+            Text("教材モード:")
             Image(systemName: selectedTeacher.icon)
             Text(selectedTeacher.rawValue)
         }
@@ -65,17 +66,21 @@ struct ChatView: View {
     
     private var inputArea: some View {
         VStack(spacing: 8) {
+            Text("収録済み教材を表示します。自由質問のAI回答・自動採点は未対応です。").font(.caption).foregroundStyle(.secondary)
+            if viewModel.showAnswer { Button("解答を確認") { viewModel.revealAnswer() }.buttonStyle(.borderedProminent) }
             // 理解度タグ
             HStack {
                 ForEach([UnderstandingTag.understood, .soSo, .notUnderstood, .question], id: \.self) { tag in
                     Button(tag.rawValue) {
                         selectedTag = tag // タグ選択時にselectedTagを更新
-                        if inputText.isEmpty { // テキストが空の場合はタグのみで送信
+                        if inputText.isEmpty && tag != .question { // テキストが空の場合はタグのみで送信
                             sendMessage()
                         }
                     }
                     .font(.caption)
                     .buttonStyle(.bordered)
+                    .disabled(viewModel.isAITyping)
+                    .accessibilityAddTraits(selectedTag == tag ? .isSelected : [])
                 }
             }
             
@@ -91,7 +96,7 @@ struct ChatView: View {
                     Image(systemName: "arrow.up.circle.fill")
                         .font(.title)
                 }
-                .disabled(inputText.isEmpty && selectedTag == .question) // テキストが空で、かつタグが質問の場合は無効
+                .disabled(viewModel.isAITyping || inputText.count > 1000 || (inputText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && selectedTag == .question)) // テキストが空で、かつタグが質問の場合は無効
             }
         }
         .padding()
@@ -99,7 +104,7 @@ struct ChatView: View {
     }
     
     private func sendMessage() { // 引数からtagを削除
-        viewModel.sendMessage(text: inputText, tag: selectedTag, teacher: selectedTeacher) // selectedTagを使用
+        guard viewModel.sendMessage(text: inputText, tag: selectedTag, teacher: selectedTeacher) else { return }
         inputText = ""
         selectedTag = .question // 送信後、デフォルトに戻す
     }
@@ -117,8 +122,8 @@ struct ChatBubble: View {
             }
             
             VStack(alignment: .leading, spacing: 4) {
-                if message.sender == .ai {
-                    Text("先生")
+                if message.sender == .tutor {
+                    Text("収録教材")
                         .font(.caption2)
                         .foregroundColor(.white)
                 }
@@ -129,7 +134,7 @@ struct ChatBubble: View {
             .foregroundColor(.white)
             .cornerRadius(16)
             
-            if message.sender == .ai {
+            if message.sender == .tutor {
                 Spacer()
             }
         }
@@ -139,7 +144,7 @@ struct ChatBubble: View {
         switch message.sender {
         case .student:
             return .gray
-        case .ai:
+        case .tutor:
             return teacher.bubbleColor
         case .system:
             return .secondary

@@ -2,6 +2,7 @@
 // アプリケーションで利用するデータモデルを定義
 
 import SwiftUI
+import ClassroomCore
 
 // MARK: - 学習内容の階層モデル
 struct Subject: Identifiable, Hashable {
@@ -23,7 +24,7 @@ struct Classroom: Identifiable, Hashable {
 }
 
 struct Topic: Identifiable, Hashable {
-    let id = UUID()
+    let id: LessonID
     let name: String
     let initialPrompt: String // このトピックの最初のAIへの指示
 }
@@ -87,7 +88,7 @@ struct ChatMessage: Identifiable {
 
 enum Sender {
     case student
-    case ai
+    case tutor
     case system // 例：「授業を開始します」など
 }
 
@@ -95,13 +96,13 @@ enum Sender {
 // MARK: - MVP用のサンプルデータ
 struct MockData {
     static let topics = [
-        Topic(name: "等速直線運動", initialPrompt: "等速直線運動について、まずは定義から説明を始めてください。"),
-        Topic(name: "加速度", initialPrompt: "加速度の概念について、簡単な例を交えて説明を始めてください。")
+        Topic(id: .uniformMotion, name: "等速直線運動", initialPrompt: "等速直線運動について、まずは定義から説明を始めてください。"),
+        Topic(id: .acceleration, name: "加速度", initialPrompt: "加速度の概念について、簡単な例を交えて説明を始めてください。")
     ]
     
     static let classrooms = [
         Classroom(name: "運動の表し方", topics: topics),
-        Classroom(name: "落体の運動", topics: [Topic(name: "自由落下", initialPrompt: "自由落下運動について説明を開始してください。")])
+        Classroom(name: "落体の運動", topics: [Topic(id: .freeFall, name: "自由落下", initialPrompt: "自由落下運動について説明を開始してください。")])
     ]
     
     static let units = [

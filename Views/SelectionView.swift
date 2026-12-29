@@ -10,9 +10,12 @@ struct SelectionView: View {
         NavigationStack { // iOS 16+
             List(subjects) { subject in
                 Section(header: Text(subject.name)) {
+                    if subject.units.isEmpty { Text("準備中").foregroundStyle(.secondary) }
                     ForEach(subject.units) { unit in
-                        NavigationLink(value: unit) {
-                            Text(unit.name)
+                        if unit.classrooms.isEmpty {
+                            Label(unit.name + "（準備中）", systemImage: "lock").foregroundStyle(.secondary)
+                        } else {
+                            NavigationLink(value: unit) { Text(unit.name) }
                         }
                     }
                 }

@@ -9,7 +9,7 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack { // iOS 16+
             Form {
-                Section(header: Text("先生の設定")) {
+                Section(header: Text("教材の表示スタイル")) {
                     Picker("先生のタイプ", selection: $selectedTeacherRawValue) {
                         ForEach(Teacher.allCases) { teacher in
                             HStack {
@@ -24,7 +24,8 @@ struct SettingsView: View {
                 }
                 
                 Section(header: Text("情報")) {
-                    Text("アプリバージョン: 1.0.0")
+                    Text("オフライン教材版")
+                    Text("ネットワーク通信、AI回答・採点、学習履歴保存は未対応です。入力は外部へ送信しません。")
                 }
             }
             .navigationTitle("設定")
