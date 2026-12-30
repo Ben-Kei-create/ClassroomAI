@@ -3,6 +3,9 @@ import Foundation
 public enum LessonID: String, CaseIterable, Codable, Sendable {
     case uniformMotion, acceleration, freeFall
     case force, newtonsFirstLaw, actionReaction, work, kineticEnergy, conservationEnergy
+    case heatCapacity, thermalEquilibrium, latentHeat
+    case waveSpeed, soundFrequency, waveReflection
+    case ohmsLaw, seriesResistance, electricPower
 }
 
 public enum LessonFeedback: String, Codable, Sendable {
@@ -73,6 +76,60 @@ public struct PhysicsLesson: Sendable {
                          example: "空気抵抗を無視し高さ2 mから静止落下する場合、位置エネルギーの減少分が運動エネルギーになります。",
                          check: "確認：摩擦のある斜面を物体が滑るとき、力学的エネルギーは一般にどうなりますか？",
                          answer: "減少します。減った分は主に熱などへ移ります。")
+        case .heatCapacity:
+            return .init(introduction: "物体の温度変化に必要な熱量は Q = mcΔT で表せます。c は比熱です。",
+                         explanation: "質量mと比熱cが大きいほど、同じ温度だけ上げるための熱量が大きくなります。状態変化がなく比熱がほぼ一定の範囲で使います。",
+                         example: "水100 g（比熱4.2 J/(g·K)）を10 K温めるには、100×4.2×10 = 4200 Jが必要です。",
+                         check: "水200 g（比熱4.2 J/(g·K)）を5 K温めるのに必要な熱量は？",
+                         answer: "200×4.2×5 = 4200 Jです。")
+        case .thermalEquilibrium:
+            return .init(introduction: "温度の異なる物体を熱的に接触させると、高温側から低温側へ熱が移動します。",
+                         explanation: "外部への熱の出入りを無視できれば、高温側の失った熱量と低温側の得た熱量は等しくなります。熱平衡では温度が等しくなります。",
+                         example: "熱の出入りや容器の熱容量を無視して、60 ℃と20 ℃の同じ質量の水を混ぜると40 ℃になります。",
+                         check: "同じ条件で80 ℃の水100 gと20 ℃の水200 gを混ぜると何℃になりますか？",
+                         answer: "100(80−T)=200(T−20)より40 ℃です。")
+        case .latentHeat:
+            return .init(introduction: "状態変化に必要な熱量は Q = mL で表せます。Lは単位質量あたりの潜熱です。",
+                         explanation: "一定圧力で純物質が融解している間、受け取る熱は状態変化に使われ、温度は一定です。",
+                         example: "0 ℃の氷10 gを0 ℃の水にするには、融解熱を334 J/gとすると3340 Jが必要です。",
+                         check: "0 ℃の氷20 gを完全に融かし0 ℃の水にするための熱量は？（L = 334 J/g）",
+                         answer: "20×334 = 6680 Jです。")
+        case .waveSpeed:
+            return .init(introduction: "波の速さv、振動数f、波長λの関係は v = fλ です。",
+                         explanation: "1秒間にf回振動し、1周期の間に波が波長λだけ進むので、波の速さは積になります。媒質の粒子が波の速さで移動するとは限りません。",
+                         example: "振動数5 Hz、波長2 mの波は10 m/sで進みます。",
+                         check: "速さ12 m/s、振動数4 Hzの波の波長は？",
+                         answer: "λ = v/f = 12/4 = 3 mです。")
+        case .soundFrequency:
+            return .init(introduction: "音の高さは主に振動数で決まり、振動数が大きいほど高い音になります。",
+                         explanation: "振動数は1秒あたりの振動回数で、単位はHzです。振幅は音の大きさに関係します。振動数と振幅を区別しましょう。",
+                         example: "440 Hzの音と880 Hzの音を比べると、後者は振動数が2倍で1オクターブ高くなります。",
+                         check: "同じ振幅で振動数だけが2倍になると、音の高さはどう変わりますか？",
+                         answer: "1オクターブ高くなります。")
+        case .waveReflection:
+            return .init(introduction: "波は境界で反射することがあります。固定端反射では変位の符号が反転します。",
+                         explanation: "固定端では端の変位が常に0になるため、反射波は入射波と逆向きの変位になります。自由端では変位の符号は反転しません。",
+                         example: "張ったひもの上向きの山が固定端に達すると、下向きの谷となって戻ります。",
+                         check: "ひもの下向きの谷が固定端で反射すると、どのような形で戻りますか？",
+                         answer: "上向きの山です。固定端で変位が反転します。")
+        case .ohmsLaw:
+            return .init(introduction: "抵抗の両端の電圧V、流れる電流I、抵抗Rの関係は V = RI です。",
+                         explanation: "温度などが一定でオームの法則に従う抵抗では、電流は電圧に比例します。電圧はV、電流はA、抵抗はΩで表します。",
+                         example: "6 Ωの抵抗に12 Vを加えると、電流は12/6 = 2 Aです。",
+                         check: "4 Ωの抵抗の両端に6 Vを加えたときの電流は？",
+                         answer: "I = V/R = 6/4 = 1.5 Aです。")
+        case .seriesResistance:
+            return .init(introduction: "抵抗を直列につなぐと、合成抵抗は R = R₁ + R₂ となります。",
+                         explanation: "直列回路では各抵抗を同じ電流が流れ、電源電圧は各抵抗の電圧降下の和になります。",
+                         example: "2 Ωと4 Ωの抵抗を直列にし6 Vを加えると、合成抵抗6 Ω、電流1 Aになります。",
+                         check: "3 Ωと6 Ωの抵抗を直列につなぎ18 Vを加えたときの電流は？",
+                         answer: "合成抵抗9 Ωなので18/9 = 2 Aです。")
+        case .electricPower:
+            return .init(introduction: "電力は単位時間に移る電気エネルギーで、P = VI と表せます。",
+                         explanation: "電力の単位はW（J/s）です。一定電力Pで時間tだけ使うと電気エネルギーは E = Pt となります。",
+                         example: "6 Vで2 Aの機器は12 Wです。10秒間で120 Jの電気エネルギーを受け取ります。",
+                         check: "12 V、0.5 Aの機器を20秒使うと受け取る電気エネルギーは？",
+                         answer: "P = 12×0.5 = 6 W、E = 6×20 = 120 Jです。")
         }
     }
 

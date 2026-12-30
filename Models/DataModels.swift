@@ -99,9 +99,21 @@ struct MockData {
     ]
     static let units = [
         Unit(id: "mechanics", name: "力学", classrooms: classrooms),
-        Unit(id: "heat", name: "熱", classrooms: []),
-        Unit(id: "waves", name: "波", classrooms: []),
-        Unit(id: "electricity", name: "電気", classrooms: [])
+        Unit(id: "heat", name: "熱", classrooms: [
+            Classroom(id: "heatQuantity", name: "熱量と状態変化", topics: [
+                Topic(id: .heatCapacity, name: "比熱と熱量", initialPrompt: "質量・比熱・温度差の関係を考える"),
+                Topic(id: .thermalEquilibrium, name: "熱平衡", initialPrompt: "熱の移動と熱収支を考える"),
+                Topic(id: .latentHeat, name: "潜熱", initialPrompt: "状態変化に必要な熱を考える")])]),
+        Unit(id: "waves", name: "波", classrooms: [
+            Classroom(id: "waveBasics", name: "波の性質", topics: [
+                Topic(id: .waveSpeed, name: "波の速さ", initialPrompt: "波長と振動数を考える"),
+                Topic(id: .soundFrequency, name: "音の高さ", initialPrompt: "振動数と振幅を区別する"),
+                Topic(id: .waveReflection, name: "固定端と自由端", initialPrompt: "反射波の変位を考える")])]),
+        Unit(id: "electricity", name: "電気", classrooms: [
+            Classroom(id: "electricCircuit", name: "電気回路", topics: [
+                Topic(id: .ohmsLaw, name: "オームの法則", initialPrompt: "電圧と抵抗から電流を求める"),
+                Topic(id: .seriesResistance, name: "直列回路", initialPrompt: "合成抵抗と電流を求める"),
+                Topic(id: .electricPower, name: "電力と電力量", initialPrompt: "電力と電気エネルギーを区別する")])])
     ]
     static let subjects = [
         Subject(id: "basic", name: "物理基礎", units: units),

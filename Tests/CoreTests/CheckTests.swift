@@ -13,6 +13,28 @@ final class CheckTests: XCTestCase {
         }
     }
 
+    func testNewCurriculumCorrectChoicesAndIndependentSessionIDs() throws {
+        let expected: [(LessonID, String)] = [
+            (.heatCapacity, "0"), (.thermalEquilibrium, "1"), (.latentHeat, "2"),
+            (.waveSpeed, "1"), (.soundFrequency, "0"), (.waveReflection, "2"),
+            (.ohmsLaw, "1"), (.seriesResistance, "0"), (.electricPower, "2")
+        ]
+        XCTAssertEqual(LessonID.allCases.count, 18)
+        for (lesson, correctID) in expected {
+            let check = LessonCheck.check(for: lesson)
+            XCTAssertEqual(check.choices.first(where: { $0.isCorrect })?.id, correctID)
+            var session = LessonSession(lesson: lesson, title: lesson.rawValue)
+            XCTAssertTrue(session.finish("intro"))
+            XCTAssertTrue(session.queue(feedback: .understood, rawText: "", displayTag: "理解"))
+            XCTAssertTrue(session.finish(PhysicsLesson.lesson(lesson).check))
+            XCTAssertTrue(session.attempt(choiceID: correctID))
+            XCTAssertEqual(session.checkAttempts?.last?.isCorrect, true)
+            let restored = try JSONDecoder().decode(LessonSession.self, from: JSONEncoder().encode(session))
+            XCTAssertEqual(restored.lesson, lesson)
+            XCTAssertEqual(restored, session)
+        }
+    }
+
     func testWrongChoiceThenCorrectAndSaveRoundTrip() throws {
         var session = LessonSession(lesson: .force, title: "運動方程式")
         XCTAssertTrue(session.finish("intro"))
