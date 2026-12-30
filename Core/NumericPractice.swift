@@ -1,0 +1,80 @@
+import Foundation
+
+public enum NumericResult: Equatable, Sendable {
+    case invalid, incorrect, correct
+}
+
+/// A second, independently authored calculation task. All answers use the unit shown.
+public struct NumericPractice: Sendable {
+    public let prompt: String
+    public let unit: String
+    public let expected: Double
+    public let tolerance: Double
+    public let hint: String
+    public let explanation: String
+
+    public func evaluate(_ input: String) -> NumericResult {
+        let trimmed = input.trimmingCharacters(in: .whitespacesAndNewlines)
+        // Accept conventional decimal notation (including full-width digits/signs).
+        // Units are rendered separately; grouping separators and expressions are rejected.
+        let normalized = trimmed.applyingTransform(.fullwidthToHalfwidth, reverse: false)?
+            .replacingOccurrences(of: "−", with: "-") ?? trimmed
+        guard normalized.utf8.count <= 32,
+              normalized.range(of: #"^[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)$"#, options: .regularExpression) != nil,
+              let number = Double(normalized), number.isFinite else { return .invalid }
+        return abs(number - expected) <= tolerance ? .correct : .incorrect
+    }
+
+    private static func build(_ prompt: String, _ unit: String, _ expected: Double, _ tolerance: Double = 0.001, _ hint: String, _ explanation: String) -> NumericPractice {
+        .init(prompt: prompt, unit: unit, expected: expected, tolerance: tolerance, hint: hint, explanation: explanation)
+    }
+
+    public static func exercise(for lesson: LessonID) -> NumericPractice? {
+        switch lesson {
+        case .uniformMotion:
+            return build("負の向きへ3 m/sの一定の速さで4秒進むと、変位はいくらですか？", "m", -12,
+                         0.001, "速度は負の値です。変位 = 速度×時間。", "−3×4 = −12 m。距離12 mと変位−12 mは区別します。")
+        case .acceleration:
+            return build("正の向きの速度が12 m/sから3 m/sまで3秒で変わりました。平均加速度は？", "m/s²", -3,
+                         0.001, "最終速度から初速度を引き、時間で割ります。", "(3−12)/3 = −3 m/s²。")
+        case .freeFall:
+            return build("静止状態から1.5秒間自由落下したときの速さは？ g = 9.8 m/s²、空気抵抗なし。", "m/s", 14.7,
+                         0.01, "静止状態からなので v = gt。", "9.8×1.5 = 14.7 m/s。")
+        case .force:
+            return build("質量5 kgの台車に正の向きに20 N、負の向きに5 Nの力が働くときの加速度は？", "m/s²", 3,
+                         0.001, "まず力を符号付きで足し、合力を質量で割ります。", "合力は20−5 = 15 N。15/5 = 3 m/s²。")
+        case .work:
+            return build("進行方向と反対向きに4 Nの摩擦力が働き、物体が3 m移動しました。摩擦力の仕事は？", "J", -12,
+                         0.001, "力と移動方向の角度は180°。cos180° = −1です。", "W = 4×3×(−1) = −12 J。")
+        case .kineticEnergy:
+            return build("質量3 kg、速さ4 m/sの物体の運動エネルギーは？", "J", 24,
+                         0.001, "速さを2乗して質量を掛け、2で割ります。", "K = 3×4²/2 = 24 J。")
+        case .conservationEnergy:
+            return build("質量2 kgの物体を高さ5 mから静かに落としました。床直前の運動エネルギーは？ g = 9.8 m/s²、空気抵抗なし。", "J", 98,
+                         0.01, "基準を床に取ると、最初の位置エネルギーが運動エネルギーになります。", "K = mgh = 2×9.8×5 = 98 J。")
+        case .heatCapacity:
+            return build("水150 g（比熱4.2 J/(g·K)）を8 K温めるための熱量は？", "J", 5040,
+                         0.1, "熱量 = 質量×比熱×温度差。", "150×4.2×8 = 5040 J。")
+        case .thermalEquilibrium:
+            return build("70 ℃の水100 gと30 ℃の水300 gを混ぜます。外部や容器への熱移動なしとして、平衡温度は？", "℃", 40,
+                         0.01, "100(70−T) = 300(T−30) を解きます。", "7000−100T = 300T−9000 より T = 40 ℃。")
+        case .latentHeat:
+            return build("0 ℃の氷15 gを0 ℃の水にするための熱量は？ 融解熱334 J/g。", "J", 5010,
+                         0.1, "温度差ではなく融解熱を使います。", "15×334 = 5010 J。")
+        case .waveSpeed:
+            return build("波の速さ15 m/s、波長0.5 mのとき振動数は？", "Hz", 30,
+                         0.01, "v = fλ を f について解きます。", "f = 15/0.5 = 30 Hz。")
+        case .ohmsLaw:
+            return build("8 Ωの抵抗に0.75 Aの電流を流したとき、両端の電圧は？", "V", 6,
+                         0.001, "V = RI です。", "8×0.75 = 6 V。")
+        case .seriesResistance:
+            return build("2 Ωと6 Ωを直列につなぎ16 Vを加えました。6 Ωの抵抗の両端の電圧は？", "V", 12,
+                         0.001, "合成抵抗から回路の電流を求め、その電流と6 Ωから電圧を求めます。", "R = 8 Ω、I = 16/8 = 2 A。6×2 = 12 V。")
+        case .electricPower:
+            return build("10 V、0.3 Aの機器を1分間使うと受け取る電気エネルギーはいくらですか？", "J", 180,
+                         0.01, "1分は60秒。電力×秒数で熱量や仕事と同じJになります。", "P = 10×0.3 = 3 W、E = 3×60 = 180 J。")
+        case .newtonsFirstLaw, .actionReaction, .soundFrequency, .waveReflection:
+            return nil
+        }
+    }
+}

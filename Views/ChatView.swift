@@ -12,6 +12,7 @@ struct ChatView: View {
     
     @State private var inputText: String = ""
     @State private var confirmReset = false
+    @State private var showNumericPractice = false
     @State private var selectedTag: UnderstandingTag = .question // デフォルトは「質問」
     
     private var selectedTeacher: Teacher {
@@ -49,7 +50,17 @@ struct ChatView: View {
         }
         .navigationTitle(topic.name)
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar { Button("履歴削除", role: .destructive) { confirmReset = true } }
+        .toolbar {
+            if NumericPractice.exercise(for: topic.id) != nil {
+                Button("計算練習") { showNumericPractice = true }
+            }
+            Button("履歴削除", role: .destructive) { confirmReset = true }
+        }
+        .sheet(isPresented: $showNumericPractice) {
+            if let exercise = NumericPractice.exercise(for: topic.id) {
+                NumericPracticeView(exercise: exercise)
+            }
+        }
         .confirmationDialog("この授業の履歴を削除して最初から始めますか？", isPresented: $confirmReset, titleVisibility: .visible) {
             Button("削除して最初から", role: .destructive) { viewModel.resetLesson(teacher: selectedTeacher) }
             Button("キャンセル", role: .cancel) {}
