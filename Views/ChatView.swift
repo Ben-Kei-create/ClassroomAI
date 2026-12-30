@@ -11,6 +11,7 @@ struct ChatView: View {
     @AppStorage("selectedTeacher") private var selectedTeacherRawValue: String = Teacher.logical.rawValue
     
     @State private var inputText: String = ""
+    @State private var confirmReset = false
     @State private var selectedTag: UnderstandingTag = .question // デフォルトは「質問」
     
     private var selectedTeacher: Teacher {
