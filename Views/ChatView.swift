@@ -58,10 +58,10 @@ struct ChatView: View {
         }
         .sheet(isPresented: $showNumericPractice) {
             if let exercise = NumericPractice.exercise(for: topic.id) {
-                NumericPracticeView(exercise: exercise)
+                NumericPracticeView(lesson: topic.id, exercise: exercise)
             }
         }
-        .confirmationDialog("この授業の履歴を削除して最初から始めますか？", isPresented: $confirmReset, titleVisibility: .visible) {
+        .confirmationDialog("この授業の会話・選択問題履歴を削除しますか？ 計算練習の記録は別に削除できます。", isPresented: $confirmReset, titleVisibility: .visible) {
             Button("削除して最初から", role: .destructive) { viewModel.resetLesson(teacher: selectedTeacher) }
             Button("キャンセル", role: .cancel) {}
         }

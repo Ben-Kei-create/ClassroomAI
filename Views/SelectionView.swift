@@ -4,6 +4,7 @@ import ClassroomCore
 struct SelectionView: View {
     let subjects = MockData.subjects
     @State private var progress: [LessonID: LessonProgress] = [:]
+    @State private var numeric: [LessonID: NumericReview] = [:]
     @Environment(\.scenePhase) private var scenePhase
 
     private var topics: [Topic] {
@@ -37,6 +38,19 @@ struct SelectionView: View {
                         ForEach(reviewTopics) { topic in
                             NavigationLink(value: topic) { topicRow(topic) }
                         }
+                    }
+                }
+                Section("計算練習の記録") {
+                    Text("直近24時間の今回ヒントなし正解：\(numeric.values.filter { $0.status == .recentlyCorrect }.count) / \(numeric.count)")
+                    Text("同じ問題の記録です。「今回ヒントなし」はその画面内の利用状況だけで、習熟度の測定ではありません。")
+                        .font(.caption).foregroundStyle(.secondary)
+                    ForEach(topics.filter { numeric[$0.id]?.status == .reviewNeeded }) { topic in
+                        NavigationLink(value: topic) {
+                            Label(topic.name, systemImage: "arrow.clockwise")
+                        }
+                    }
+                    if numeric.values.contains(where: { $0.status == .unavailable }) {
+                        Text("読み込めない計算練習記録があります。").font(.caption).foregroundStyle(.secondary)
                     }
                 }
                 ForEach(subjects) { subject in
@@ -78,6 +92,7 @@ struct SelectionView: View {
 
     private func refresh() {
         progress = Dictionary(uniqueKeysWithValues: LocalSessionStore.applicationSupport.progress().map { ($0.lesson, $0) })
+        numeric = Dictionary(uniqueKeysWithValues: LocalNumericStore.applicationSupport.reviews().map { ($0.lesson, $0) })
     }
 
     private func topicRow(_ topic: Topic) -> some View {
