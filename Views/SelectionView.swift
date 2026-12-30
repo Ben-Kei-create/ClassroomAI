@@ -5,10 +5,25 @@ struct SelectionView: View {
     let subjects = MockData.subjects
     @State private var progress: [LessonID: LessonProgress] = [:]
     @State private var numeric: [LessonID: NumericReview] = [:]
+    @State private var searchQuery = ""
+    @State private var selectedNumeric: Topic?
     @Environment(\.scenePhase) private var scenePhase
 
     private var topics: [Topic] {
         subjects.flatMap(\.units).flatMap(\.classrooms).flatMap(\.topics)
+    }
+    private var suggestions: [StudySuggestion] {
+        StudyPlan.suggestions(lessons: topics.map(\.id), progress: progress, numeric: numeric)
+    }
+    private var matchingTopics: [Topic] {
+        let query = searchQuery.trimmingCharacters(in: .whitespacesAndNewlines)
+        return topics.filter {
+            $0.name.localizedCaseInsensitiveContains(query) ||
+            LessonCheck.check(for: $0.id).objective.localizedCaseInsensitiveContains(query)
+        }
+    }
+    private func topic(for id: LessonID) -> Topic? {
+        topics.first { $0.id == id }
     }
     private var reviewTopics: [Topic] {
         topics.filter { progress[$0.id]?.status == .reviewNeeded }
@@ -23,50 +38,24 @@ struct SelectionView: View {
     var body: some View {
         NavigationStack {
             List {
-                Section("学習の記録") {
-                    Text("直近24時間の正解：\(recentlyCorrectCount) / \(topics.count)")
-                    Text("復習の目安：\(reviewTopics.count) テーマ")
-                    Text("同じ確認問題の記録です。習熟度の判定ではありません。")
-                        .font(.caption).foregroundStyle(.secondary)
-                    if unavailableCount > 0 {
-                        Text("\(unavailableCount) 件の履歴を読み込めません。履歴は変更していません。")
-                            .font(.caption).foregroundStyle(.secondary)
-                    }
-                }
-                if !reviewTopics.isEmpty {
-                    Section("復習する") {
-                        ForEach(reviewTopics) { topic in
+                if !searchQuery.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    Section("教材検索") {
+                        if matchingTopics.isEmpty { Text("一致する教材がありません。") }
+                        ForEach(matchingTopics) { topic in
                             NavigationLink(value: topic) { topicRow(topic) }
                         }
                     }
-                }
-                Section("計算練習の記録") {
-                    Text("直近24時間の今回ヒントなし正解：\(numeric.values.filter { $0.status == .recentlyCorrect }.count) / \(numeric.count)")
-                    Text("同じ問題の記録です。「今回ヒントなし」はその画面内の利用状況だけで、習熟度の測定ではありません。")
-                        .font(.caption).foregroundStyle(.secondary)
-                    ForEach(topics.filter { numeric[$0.id]?.status == .reviewNeeded }) { topic in
-                        NavigationLink(value: topic) {
-                            Label(topic.name, systemImage: "arrow.clockwise")
-                        }
-                    }
-                    if numeric.values.contains(where: { $0.status == .unavailable }) {
-                        Text("読み込めない計算練習記録があります。").font(.caption).foregroundStyle(.secondary)
-                    }
-                }
-                ForEach(subjects) { subject in
-                    Section(header: Text(subject.name)) {
-                        if subject.units.isEmpty { Text("準備中").foregroundStyle(.secondary) }
-                        ForEach(subject.units) { unit in
-                            if unit.classrooms.isEmpty {
-                                Label(unit.name + "（準備中）", systemImage: "lock").foregroundStyle(.secondary)
-                            } else {
-                                NavigationLink(value: unit) { Text(unit.name) }
-                            }
-                        }
-                    }
+                } else {
+                    homeSections
                 }
             }
             .navigationTitle("科目選択")
+            .searchable(text: $searchQuery, prompt: "教材名・学習目標")
+            .sheet(item: $selectedNumeric, onDismiss: refresh) { topic in
+                if let exercise = NumericPractice.exercise(for: topic.id) {
+                    NumericPracticeView(lesson: topic.id, exercise: exercise)
+                }
+            }
             .onAppear(perform: refresh)
             .onChange(of: scenePhase) { phase in if phase == .active { refresh() } }
             .refreshable { refresh() }
@@ -90,6 +79,66 @@ struct SelectionView: View {
         }
     }
 
+    @ViewBuilder private var homeSections: some View {
+        if !suggestions.isEmpty {
+            Section("次に学ぶおすすめ") {
+                ForEach(suggestions) { suggestion in
+                    if let topic = topic(for: suggestion.lesson) {
+                        if suggestion.action == .reviewNumeric {
+                            Button { selectedNumeric = topic } label: { suggestionRow(topic, action: suggestion.action) }
+                        } else {
+                            NavigationLink(value: topic) { suggestionRow(topic, action: suggestion.action) }
+                        }
+                    }
+                }
+                Text("復習・学習中・未学習の順。前提教材の直近正解を参考にしますが、教材の選択は自由です。")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+        }
+        Section("学習の記録") {
+            Text("直近24時間の正解：\(recentlyCorrectCount) / \(topics.count)")
+            Text("復習の目安：\(reviewTopics.count) テーマ")
+            Text("同じ確認問題の記録です。習熟度の判定ではありません。")
+                .font(.caption).foregroundStyle(.secondary)
+            if unavailableCount > 0 {
+                Text("\(unavailableCount) 件の履歴を読み込めません。履歴は変更していません。")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+        }
+        if !reviewTopics.isEmpty {
+            Section("復習する") {
+                ForEach(reviewTopics) { topic in
+                    NavigationLink(value: topic) { topicRow(topic) }
+                }
+            }
+        }
+        Section("計算練習の記録") {
+            Text("直近24時間の今回ヒントなし正解：\(numeric.values.filter { $0.status == .recentlyCorrect }.count) / \(numeric.count)")
+            Text("同じ問題の記録です。「今回ヒントなし」はその画面内の利用状況だけで、習熟度の測定ではありません。")
+                .font(.caption).foregroundStyle(.secondary)
+            ForEach(topics.filter { numeric[$0.id]?.status == .reviewNeeded }) { topic in
+                Button { selectedNumeric = topic } label: {
+                    Label(topic.name, systemImage: "arrow.clockwise")
+                }
+            }
+            if numeric.values.contains(where: { $0.status == .unavailable }) {
+                Text("読み込めない計算練習記録があります。").font(.caption).foregroundStyle(.secondary)
+            }
+        }
+        ForEach(subjects) { subject in
+            Section(header: Text(subject.name)) {
+                if subject.units.isEmpty { Text("準備中").foregroundStyle(.secondary) }
+                ForEach(subject.units) { unit in
+                    if unit.classrooms.isEmpty {
+                        Label(unit.name + "（準備中）", systemImage: "lock").foregroundStyle(.secondary)
+                    } else {
+                        NavigationLink(value: unit) { Text(unit.name) }
+                    }
+                }
+            }
+        }
+    }
+
     private func refresh() {
         progress = Dictionary(uniqueKeysWithValues: LocalSessionStore.applicationSupport.progress().map { ($0.lesson, $0) })
         numeric = Dictionary(uniqueKeysWithValues: LocalNumericStore.applicationSupport.reviews().map { ($0.lesson, $0) })
@@ -100,6 +149,11 @@ struct SelectionView: View {
             Text(topic.name)
             Text(LessonCheck.check(for: topic.id).objective)
                 .font(.caption).foregroundStyle(.secondary)
+            let prerequisites = LessonCheck.check(for: topic.id).prerequisites.compactMap { self.topic(for: $0)?.name }
+            if !prerequisites.isEmpty {
+                Text("前提： " + prerequisites.joined(separator: "・"))
+                    .font(.caption2).foregroundStyle(.secondary)
+            }
             if let record = progress[topic.id] {
                 Text(statusText(record.status))
                     .font(.caption).foregroundStyle(.secondary)
@@ -108,6 +162,22 @@ struct SelectionView: View {
                         .font(.caption2).foregroundStyle(.secondary)
                 }
             }
+        }
+    }
+
+    private func suggestionRow(_ topic: Topic, action: StudyAction) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(topic.name)
+            Text(actionText(action)).font(.caption).foregroundStyle(.secondary)
+        }
+    }
+
+    private func actionText(_ action: StudyAction) -> String {
+        switch action {
+        case .reviewChoice: return "確認問題を復習"
+        case .reviewNumeric: return "計算練習を復習"
+        case .continueLesson: return "学習中の教材を再開"
+        case .startLesson: return "未学習の教材へ"
         }
     }
 
