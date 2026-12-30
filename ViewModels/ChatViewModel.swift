@@ -20,8 +20,7 @@ final class ChatViewModel: ObservableObject {
 
     init(service: any LessonService = OfflineLessonService(), store: LocalSessionStore? = nil) {
         self.service = service
-        let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        self.store = store ?? LocalSessionStore(directory: support.appendingPathComponent("ClassroomAI", isDirectory: true))
+        self.store = store ?? .applicationSupport
     }
 
     func startLesson(topic: Topic, teacher: Teacher) {

@@ -81,7 +81,20 @@ struct ChatView: View {
             if let error = viewModel.errorMessage { Text(error).font(.caption).foregroundStyle(.red) }
             if viewModel.canRetry { Button("教材を再試行") { viewModel.retry() } }
             if viewModel.session == nil && viewModel.errorMessage != nil { Button("履歴を再読込") { viewModel.startLesson(topic: topic, teacher: selectedTeacher) } }
-            if viewModel.session?.revealedAnswer == true { Label("解答を確認済み（自己学習）", systemImage: "checkmark.circle").font(.caption) }
+            if let session = viewModel.session {
+                if let last = session.checkAttempts?.last {
+                    Label(last.isCorrect ? "直近の回答：正解" : "直近の回答：誤答", systemImage: last.isCorrect ? "checkmark.circle" : "arrow.clockwise").font(.caption)
+                } else if session.revealedAnswer {
+                    Label("解答を閲覧済み（未採点）", systemImage: "book").font(.caption)
+                }
+                if !viewModel.showAnswer {
+                    Button("確認問題に挑戦") {
+                        _ = viewModel.sendMessage(text: "", tag: .understood, teacher: selectedTeacher)
+                    }
+                    .buttonStyle(.bordered)
+                    .disabled(!viewModel.canSend)
+                }
+            }
             if viewModel.showAnswer {
                 VStack(alignment: .leading, spacing: 6) {
                     ForEach(LessonCheck.check(for: topic.id).choices) { choice in
