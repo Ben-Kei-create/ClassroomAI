@@ -4,34 +4,48 @@ import ClassroomCore
 
 @MainActor
 final class ChatViewModel: ObservableObject {
-    @Published private(set) var messages: [ChatMessage] = []
+    @Published private(set) var session: LessonSession?
     @Published private(set) var isAITyping = false
-    @Published private(set) var showAnswer = false
+    @Published private(set) var errorMessage: String?
+    var messages: [ChatMessage] { session?.messages ?? [] }
+    var showAnswer: Bool { session?.showAnswer ?? false }
+    var canRetry: Bool { session?.pending != nil && !isAITyping }
+    var canSend: Bool { session != nil && session?.pending == nil && !isAITyping }
 
     private let service: any LessonService
+    private let store: LocalSessionStore
     private var currentTopic: Topic?
     private var request: Task<Void, Never>?
     private var generation = UUID()
 
-    init(service: any LessonService = OfflineLessonService()) {
+    init(service: any LessonService = OfflineLessonService(), store: LocalSessionStore? = nil) {
         self.service = service
+        let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        self.store = store ?? LocalSessionStore(directory: support.appendingPathComponent("ClassroomAI", isDirectory: true))
     }
 
     func startLesson(topic: Topic, teacher: Teacher) {
         stop()
         currentTopic = topic
-        showAnswer = false
-        messages = [ChatMessage(text: "授業「\(topic.name)」を開始します。オフライン教材モードです。", sender: .system)]
-        respond(topic: topic, feedback: .start, text: "")
+        session = nil
+        errorMessage = nil
+        do {
+            if let existing = try store.load(topic.id) {
+                session = existing
+            } else {
+                let fresh = LessonSession(lesson: topic.id, title: topic.name)
+                try store.save(fresh)
+                session = fresh
+            }
+            retry()
+        } catch {
+            errorMessage = "履歴を読み込めませんでした。データを上書きしません。再読込するか履歴を削除してください。"
+        }
     }
 
     @discardableResult
     func sendMessage(text: String, tag: UnderstandingTag, teacher: Teacher) -> Bool {
-        guard let topic = currentTopic, !isAITyping else { return false }
-        let clean = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard tag != .question || !clean.isEmpty else { return false }
-        guard clean.count <= 1000 else { return false }
-        messages.append(ChatMessage(text: clean.isEmpty ? "(\(tag.rawValue))" : clean, sender: .student))
+        guard canSend, var candidate = session else { return false }
         let feedback: LessonFeedback
         switch tag {
         case .understood: feedback = .understood
@@ -39,15 +53,26 @@ final class ChatViewModel: ObservableObject {
         case .notUnderstood: feedback = .confused
         case .question: feedback = .question
         }
-        showAnswer = false
-        respond(topic: topic, feedback: feedback, text: clean)
+        guard candidate.queue(feedback: feedback, rawText: text, displayTag: tag.rawValue),
+              persist(candidate) else { return false }
+        retry()
         return true
     }
 
     func revealAnswer() {
-        guard showAnswer, let topic = currentTopic else { return }
-        messages.append(ChatMessage(text: PhysicsLesson.lesson(topic.id).answer, sender: .tutor))
-        showAnswer = false
+        guard var candidate = session, candidate.reveal() else { return }
+        _ = persist(candidate)
+    }
+
+    func resetLesson(teacher: Teacher) {
+        guard let topic = currentTopic else { return }
+        stop()
+        do {
+            try store.remove(topic.id)
+            startLesson(topic: topic, teacher: teacher)
+        } catch {
+            errorMessage = "履歴の削除に失敗しました。履歴は保持されています。"
+        }
     }
 
     func stop() {
@@ -57,25 +82,39 @@ final class ChatViewModel: ObservableObject {
         isAITyping = false
     }
 
-    private func respond(topic: Topic, feedback: LessonFeedback, text: String) {
+    func retry() {
+        guard let session, let pending = session.pending, !isAITyping else { return }
         generation = UUID()
         let token = generation
         isAITyping = true
+        errorMessage = nil
         let service = self.service
         request = Task { [weak self] in
             do {
-                let result = try await service.response(for: topic.id, feedback: feedback, freeText: text)
-                guard let self, self.generation == token, !Task.isCancelled else { return }
-                self.messages.append(ChatMessage(text: result, sender: .tutor))
-                if case .understood = feedback { self.showAnswer = true }
+                let result = try await service.response(for: session.lesson, feedback: pending.feedback, freeText: pending.text)
+                guard let self, self.generation == token, !Task.isCancelled,
+                      var candidate = self.session else { return }
+                if candidate.finish(result) { _ = self.persist(candidate) }
                 self.isAITyping = false
                 self.request = nil
             } catch {
                 guard let self, self.generation == token, !Task.isCancelled else { return }
-                self.messages.append(ChatMessage(text: "教材を表示できませんでした。授業を開き直してお試しください。", sender: .system))
+                self.errorMessage = "教材を表示できませんでした。再試行してください。"
                 self.isAITyping = false
                 self.request = nil
             }
+        }
+    }
+
+    private func persist(_ candidate: LessonSession) -> Bool {
+        do {
+            try store.save(candidate)
+            session = candidate
+            errorMessage = nil
+            return true
+        } catch {
+            errorMessage = "履歴を保存できませんでした。もう一度お試しください。"
+            return false
         }
     }
 }

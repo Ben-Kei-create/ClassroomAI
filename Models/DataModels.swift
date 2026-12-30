@@ -78,21 +78,6 @@ struct StudentAnswer {
     let freeText: String?
 }
 
-// MARK: - チャットメッセージモデル
-struct ChatMessage: Identifiable {
-    let id = UUID()
-    let text: String
-    let sender: Sender
-    let timestamp: Date = .now
-}
-
-enum Sender {
-    case student
-    case tutor
-    case system // 例：「授業を開始します」など
-}
-
-
 // MARK: - MVP用のサンプルデータ
 struct MockData {
     static let topics = [

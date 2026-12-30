@@ -1,10 +1,10 @@
 import Foundation
 
-public enum LessonID: String, CaseIterable, Sendable {
+public enum LessonID: String, CaseIterable, Codable, Sendable {
     case uniformMotion, acceleration, freeFall
 }
 
-public enum LessonFeedback: Sendable {
+public enum LessonFeedback: String, Codable, Sendable {
     case start, understood, unsure, confused, question
 }
 
