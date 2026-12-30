@@ -61,10 +61,14 @@ struct ChatView: View {
     }
     
     private var headerView: some View {
-        HStack {
+        VStack(spacing: 4) {
+          HStack {
             Text("教材モード:")
             Image(systemName: selectedTeacher.icon)
             Text(selectedTeacher.rawValue)
+          }
+          Text("目標："+LessonCheck.check(for: topic.id).objective)
+            .accessibilityLabel("学習目標："+LessonCheck.check(for: topic.id).objective)
         }
         .font(.caption)
         .foregroundColor(.secondary)
@@ -73,12 +77,21 @@ struct ChatView: View {
     
     private var inputArea: some View {
         VStack(spacing: 8) {
-            Text("収録済み教材を表示します。自由質問のAI回答・自動採点は未対応です。").font(.caption).foregroundStyle(.secondary)
+            Text("収録済み教材を表示します。自由質問のAI回答は未対応です。選択式問題だけを採点します。").font(.caption).foregroundStyle(.secondary)
             if let error = viewModel.errorMessage { Text(error).font(.caption).foregroundStyle(.red) }
             if viewModel.canRetry { Button("教材を再試行") { viewModel.retry() } }
             if viewModel.session == nil && viewModel.errorMessage != nil { Button("履歴を再読込") { viewModel.startLesson(topic: topic, teacher: selectedTeacher) } }
             if viewModel.session?.revealedAnswer == true { Label("解答を確認済み（自己学習）", systemImage: "checkmark.circle").font(.caption) }
-            if viewModel.showAnswer { Button("解答を確認") { viewModel.revealAnswer() }.buttonStyle(.borderedProminent) }
+            if viewModel.showAnswer {
+                VStack(alignment: .leading, spacing: 6) {
+                    ForEach(LessonCheck.check(for: topic.id).choices) { choice in
+                        Button(choice.text) { viewModel.answerChoice(choice.id) }
+                            .buttonStyle(.bordered)
+                    }
+                    Button("解答を見る（採点なし）") { viewModel.revealAnswer() }
+                        .font(.caption)
+                }
+            }
             // 理解度タグ
             HStack {
                 ForEach([UnderstandingTag.understood, .soSo, .notUnderstood, .question], id: \.self) { tag in

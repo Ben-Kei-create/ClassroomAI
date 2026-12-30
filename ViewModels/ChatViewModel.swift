@@ -59,6 +59,11 @@ final class ChatViewModel: ObservableObject {
         return true
     }
 
+    func answerChoice(_ id: String) {
+        guard var candidate = session, candidate.attempt(choiceID: id) else { return }
+        _ = persist(candidate)
+    }
+
     func revealAnswer() {
         guard var candidate = session, candidate.reveal() else { return }
         _ = persist(candidate)

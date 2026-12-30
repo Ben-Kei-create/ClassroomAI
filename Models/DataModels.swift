@@ -6,19 +6,19 @@ import ClassroomCore
 
 // MARK: - 学習内容の階層モデル
 struct Subject: Identifiable, Hashable {
-    let id = UUID()
+    let id: String
     let name: String
     let units: [Unit]
 }
 
 struct Unit: Identifiable, Hashable {
-    let id = UUID()
+    let id: String
     let name: String
     let classrooms: [Classroom]
 }
 
 struct Classroom: Identifiable, Hashable {
-    let id = UUID()
+    let id: String
     let name: String
     let topics: [Topic]
 }
@@ -81,22 +81,30 @@ struct StudentAnswer {
 // MARK: - MVP用のサンプルデータ
 struct MockData {
     static let topics = [
-        Topic(id: .uniformMotion, name: "等速直線運動", initialPrompt: "等速直線運動について、まずは定義から説明を始めてください。"),
-        Topic(id: .acceleration, name: "加速度", initialPrompt: "加速度の概念について、簡単な例を交えて説明を始めてください。")
+        Topic(id: .uniformMotion, name: "等速直線運動", initialPrompt: "速度と時間から変位を求める"),
+        Topic(id: .acceleration, name: "加速度", initialPrompt: "平均加速度の向きと大きさを考える")
     ]
-    
     static let classrooms = [
-        Classroom(name: "運動の表し方", topics: topics),
-        Classroom(name: "落体の運動", topics: [Topic(id: .freeFall, name: "自由落下", initialPrompt: "自由落下運動について説明を開始してください。")])
+        Classroom(id: "motion", name: "運動の表し方", topics: topics),
+        Classroom(id: "fall", name: "落体の運動", topics: [
+            Topic(id: .freeFall, name: "自由落下", initialPrompt: "自由落下の条件を考える")]),
+        Classroom(id: "laws", name: "運動の法則", topics: [
+            Topic(id: .newtonsFirstLaw, name: "慣性の法則", initialPrompt: "合力と速度を区別する"),
+            Topic(id: .force, name: "運動方程式", initialPrompt: "合力・質量・加速度の関係を確認する"),
+            Topic(id: .actionReaction, name: "作用・反作用", initialPrompt: "働く力の対象を区別する")]),
+        Classroom(id: "energy", name: "仕事とエネルギー", topics: [
+            Topic(id: .work, name: "仕事", initialPrompt: "力と移動方向の関係を考える"),
+            Topic(id: .kineticEnergy, name: "運動エネルギー", initialPrompt: "速さによるエネルギーの変化を考える"),
+            Topic(id: .conservationEnergy, name: "力学的エネルギー保存", initialPrompt: "保存の条件を確認する")])
     ]
-    
     static let units = [
-        Unit(name: "力学", classrooms: classrooms),
-        Unit(name: "熱力学", classrooms: [])
+        Unit(id: "mechanics", name: "力学", classrooms: classrooms),
+        Unit(id: "heat", name: "熱", classrooms: []),
+        Unit(id: "waves", name: "波", classrooms: []),
+        Unit(id: "electricity", name: "電気", classrooms: [])
     ]
-    
     static let subjects = [
-        Subject(name: "物理基礎", units: units),
-        Subject(name: "物理", units: [])
+        Subject(id: "basic", name: "物理基礎", units: units),
+        Subject(id: "physics", name: "物理", units: [])
     ]
 }

@@ -36,6 +36,8 @@ public struct LessonSession: Codable, Equatable, Sendable {
     public private(set) var showAnswer: Bool
     public private(set) var revealedAnswer: Bool
     public private(set) var updatedAt: Date
+    // Optional for backwards-compatible decoding of existing session files.
+    public private(set) var checkAttempts: [CheckAttempt]?
 
     public init(lesson: LessonID, title: String, now: Date = Date()) {
         self.lesson = lesson
@@ -44,6 +46,7 @@ public struct LessonSession: Codable, Equatable, Sendable {
         self.showAnswer = false
         self.revealedAnswer = false
         self.updatedAt = now
+        self.checkAttempts = nil
     }
 
     @discardableResult
@@ -68,6 +71,26 @@ public struct LessonSession: Codable, Equatable, Sendable {
         return true
     }
 
+    /// Deterministic evaluation only for the bundled choice question.
+    @discardableResult
+    public mutating func attempt(choiceID: String, now: Date = Date()) -> Bool {
+        guard showAnswer, pending == nil,
+              let choice = LessonCheck.check(for: lesson).choices.first(where: { $0.id == choiceID }) else { return false }
+        var history = checkAttempts ?? []
+        // Ignore a rapidly repeated tap; different answers still allowed after feedback.
+        if let last = history.last, last.choiceID == choiceID, now.timeIntervalSince(last.timestamp) < 0.5 { return false }
+        history.append(CheckAttempt(choiceID: choice.id, isCorrect: choice.isCorrect, timestamp: now))
+        checkAttempts = history
+        messages.append(.init(text: choice.text, sender: .student, timestamp: now))
+        messages.append(.init(text: (choice.isCorrect ? "正解：" : "ヒント：") + choice.feedback, sender: .tutor, timestamp: now))
+        if choice.isCorrect {
+            showAnswer = false
+            revealedAnswer = true
+        }
+        updatedAt = now
+        return true
+    }
+
     @discardableResult
     public mutating func reveal(now: Date = Date()) -> Bool {
         guard showAnswer, pending == nil else { return false }
@@ -77,6 +100,12 @@ public struct LessonSession: Codable, Equatable, Sendable {
         updatedAt = now
         return true
     }
+}
+
+public struct CheckAttempt: Codable, Equatable, Sendable {
+    public let choiceID: String
+    public let isCorrect: Bool
+    public let timestamp: Date
 }
 
 /// Atomic per-lesson file writes; errors are surfaced, never silently overwrite corrupt data.

@@ -2,6 +2,7 @@
 // 学習する科目や単元を選択する画面
 
 import SwiftUI
+import ClassroomCore
 
 struct SelectionView: View {
     let subjects = MockData.subjects
@@ -31,7 +32,13 @@ struct SelectionView: View {
             }
             .navigationDestination(for: Classroom.self) { classroom in // iOS 16+
                 List(classroom.topics) { topic in
-                    NavigationLink(topic.name, value: topic)
+                    NavigationLink(value: topic) {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(topic.name)
+                            Text(LessonCheck.check(for: topic.id).objective)
+                                .font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
                 }
                 .navigationTitle(classroom.name)
             }
