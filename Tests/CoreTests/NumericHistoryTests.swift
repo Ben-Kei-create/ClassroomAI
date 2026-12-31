@@ -36,7 +36,7 @@ final class NumericHistoryTests: XCTestCase {
         let saved = try numerics.append(result, lesson: .force, assisted: false, now: now)
         XCTAssertEqual(try numerics.load(.force), saved)
         XCTAssertEqual(try choices.load(.force), lesson)
-        XCTAssertEqual(numerics.reviews(now: now).count, 14)
+        XCTAssertEqual(numerics.reviews(now: now).count, 19)
         XCTAssertEqual(numerics.reviews(now: now).first { $0.lesson == .force }?.status, .recentlyCorrect)
         try numerics.remove(.force)
         XCTAssertNil(try numerics.load(.force))

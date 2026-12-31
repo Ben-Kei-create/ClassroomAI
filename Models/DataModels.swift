@@ -91,7 +91,9 @@ struct MockData {
         Classroom(id: "laws", name: "運動の法則", topics: [
             Topic(id: .newtonsFirstLaw, name: "慣性の法則", initialPrompt: "合力と速度を区別する"),
             Topic(id: .force, name: "運動方程式", initialPrompt: "合力・質量・加速度の関係を確認する"),
-            Topic(id: .actionReaction, name: "作用・反作用", initialPrompt: "働く力の対象を区別する")]),
+            Topic(id: .actionReaction, name: "作用・反作用", initialPrompt: "働く力の対象を区別する"),
+            Topic(id: .kineticFriction, name: "動摩擦力", initialPrompt: "動摩擦係数と垂直抗力を考える"),
+            Topic(id: .springForce, name: "弾性力", initialPrompt: "ばね定数と伸びの関係を考える")]),
         Classroom(id: "energy", name: "仕事とエネルギー", topics: [
             Topic(id: .work, name: "仕事", initialPrompt: "力と移動方向の関係を考える"),
             Topic(id: .kineticEnergy, name: "運動エネルギー", initialPrompt: "速さによるエネルギーの変化を考える"),
@@ -103,17 +105,21 @@ struct MockData {
             Classroom(id: "heatQuantity", name: "熱量と状態変化", topics: [
                 Topic(id: .heatCapacity, name: "比熱と熱量", initialPrompt: "質量・比熱・温度差の関係を考える"),
                 Topic(id: .thermalEquilibrium, name: "熱平衡", initialPrompt: "熱の移動と熱収支を考える"),
-                Topic(id: .latentHeat, name: "潜熱", initialPrompt: "状態変化に必要な熱を考える")])]),
+                Topic(id: .latentHeat, name: "潜熱", initialPrompt: "状態変化に必要な熱を考える"),
+                Topic(id: .firstLawThermodynamics, name: "熱力学第一法則", initialPrompt: "受け取った熱と仕事から内部エネルギー変化を考える")])]),
         Unit(id: "waves", name: "波", classrooms: [
             Classroom(id: "waveBasics", name: "波の性質", topics: [
                 Topic(id: .waveSpeed, name: "波の速さ", initialPrompt: "波長と振動数を考える"),
                 Topic(id: .soundFrequency, name: "音の高さ", initialPrompt: "振動数と振幅を区別する"),
-                Topic(id: .waveReflection, name: "固定端と自由端", initialPrompt: "反射波の変位を考える")])]),
+                Topic(id: .waveReflection, name: "固定端と自由端", initialPrompt: "反射波の変位を考える"),
+                Topic(id: .wavePeriod, name: "周期と振動数", initialPrompt: "周期と振動数の逆数関係を確認する"),
+                Topic(id: .waveInterference, name: "波の干渉", initialPrompt: "変位の重ね合わせを考える")])]),
         Unit(id: "electricity", name: "電気", classrooms: [
             Classroom(id: "electricCircuit", name: "電気回路", topics: [
                 Topic(id: .ohmsLaw, name: "オームの法則", initialPrompt: "電圧と抵抗から電流を求める"),
                 Topic(id: .seriesResistance, name: "直列回路", initialPrompt: "合成抵抗と電流を求める"),
-                Topic(id: .electricPower, name: "電力と電力量", initialPrompt: "電力と電気エネルギーを区別する")])])
+                Topic(id: .electricPower, name: "電力と電力量", initialPrompt: "電力と電気エネルギーを区別する"),
+                Topic(id: .parallelResistance, name: "並列回路", initialPrompt: "並列回路の電圧・合成抵抗を考える")])])
     ]
     static let subjects = [
         Subject(id: "basic", name: "物理基礎", units: units),

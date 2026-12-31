@@ -8,7 +8,9 @@ final class NumericPracticeTests: XCTestCase {
             (.uniformMotion, "-12"), (.acceleration, "-3"), (.freeFall, "14.7"),
             (.force, "3"), (.work, "-12"), (.kineticEnergy, "24"), (.conservationEnergy, "98"),
             (.heatCapacity, "5040"), (.thermalEquilibrium, "40"), (.latentHeat, "5010"),
-            (.waveSpeed, "30"), (.ohmsLaw, "6"), (.seriesResistance, "12"), (.electricPower, "180")
+            (.waveSpeed, "30"), (.ohmsLaw, "6"), (.seriesResistance, "12"), (.electricPower, "180"),
+            (.kineticFriction, "6"), (.springForce, "6"), (.firstLawThermodynamics, "100"),
+            (.wavePeriod, "0.4"), (.parallelResistance, "4")
         ]
         XCTAssertEqual(LessonID.allCases.compactMap(NumericPractice.exercise).count, cases.count)
         for (lesson, answer) in cases {
@@ -20,7 +22,7 @@ final class NumericPracticeTests: XCTestCase {
             XCTAssertEqual(exercise.evaluate(answer), .correct, "\(lesson)")
             XCTAssertEqual(exercise.evaluate(String(exercise.expected + 1)), .incorrect)
         }
-        for id in [LessonID.newtonsFirstLaw, .actionReaction, .soundFrequency, .waveReflection] {
+        for id in [LessonID.newtonsFirstLaw, .actionReaction, .soundFrequency, .waveReflection, .waveInterference] {
             XCTAssertNil(NumericPractice.exercise(for: id))
         }
     }

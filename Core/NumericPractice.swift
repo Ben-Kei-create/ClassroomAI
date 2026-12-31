@@ -73,7 +73,22 @@ public struct NumericPractice: Sendable {
         case .electricPower:
             return build("10 V、0.3 Aの機器を1分間使うと受け取る電気エネルギーはいくらですか？", "J", 180,
                          0.01, "1分は60秒。電力×秒数で熱量や仕事と同じJになります。", "P = 10×0.3 = 3 W、E = 3×60 = 180 J。")
-        case .newtonsFirstLaw, .actionReaction, .soundFrequency, .waveReflection:
+        case .kineticFriction:
+            return build("垂直抗力50 N、動摩擦係数0.12のすべる物体の動摩擦力の大きさは？", "N", 6,
+                         0.001, "動摩擦係数×垂直抗力です。", "0.12×50 = 6 N。")
+        case .springForce:
+            return build("ばね定数150 N/mのばねを自然長から4 cm伸ばしました。弾性力の大きさは？", "N", 6,
+                         0.001, "伸びをmで表してばね定数を掛けます。", "150×0.04 = 6 N。")
+        case .firstLawThermodynamics:
+            return build("気体が70 Jの熱を受け取り、外部から気体に30 Jの仕事をしました。内部エネルギーの変化は？", "J", 100,
+                         0.001, "気体がした仕事は−30 Jです。ΔU = Q−W。", "70−(−30) = 100 J。")
+        case .wavePeriod:
+            return build("振動数2.5 Hzの波の周期は？", "s", 0.4,
+                         0.001, "T = 1/f。", "1/2.5 = 0.4 s。")
+        case .parallelResistance:
+            return build("6 Ωと12 Ωの抵抗を並列でつないだとき、合成抵抗は？", "Ω", 4,
+                         0.001, "それぞれの抵抗の逆数を足し、その逆数を取ります。", "1/R=1/6+1/12=1/4 より4 Ω。")
+        case .newtonsFirstLaw, .actionReaction, .soundFrequency, .waveReflection, .waveInterference:
             return nil
         }
     }

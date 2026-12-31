@@ -6,6 +6,7 @@ public enum LessonID: String, CaseIterable, Codable, Sendable {
     case heatCapacity, thermalEquilibrium, latentHeat
     case waveSpeed, soundFrequency, waveReflection
     case ohmsLaw, seriesResistance, electricPower
+    case kineticFriction, springForce, firstLawThermodynamics, wavePeriod, waveInterference, parallelResistance
 }
 
 public enum LessonFeedback: String, Codable, Sendable {
@@ -130,6 +131,42 @@ public struct PhysicsLesson: Sendable {
                          example: "6 Vで2 Aの機器は12 Wです。10秒間で120 Jの電気エネルギーを受け取ります。",
                          check: "12 V、0.5 Aの機器を20秒使うと受け取る電気エネルギーは？",
                          answer: "P = 12×0.5 = 6 W、E = 6×20 = 120 Jです。")
+        case .kineticFriction:
+            return .init(introduction: "すべっている物体には動摩擦力がはたらきます。大きさは f = μN と表せます（μは動摩擦係数、Nは垂直抗力）。",
+                         explanation: "摩擦力の向きは接触面での相対運動に逆らう向きです。水平面でも他の鉛直方向の力がある場合、垂直抗力は重力と等しいとは限りません。静止摩擦力は必要に応じて変化し、動摩擦力と区別します。",
+                         example: "垂直抗力が20 N、動摩擦係数0.30なら動摩擦力の大きさは0.30×20 = 6 Nです。",
+                         check: "物体がすべっていて垂直抗力が30 N、動摩擦係数0.20の場合、動摩擦力の大きさは？",
+                         answer: "0.20×30 = 6 Nです。")
+        case .springForce:
+            return .init(introduction: "フックの法則：ばねが自然長からxだけ伸びたとき、弾性力の大きさは F = k|x| です。",
+                         explanation: "ばね定数kの単位はN/mです。伸びや縮みをmに換算します。自然長へ戻す方向の力がはたらき、弾性限度内の比例モデルです。",
+                         example: "ばね定数100 N/mのばねを自然長から3 cm伸ばすと、0.03 m×100 = 3 Nです。",
+                         check: "ばね定数80 N/mのばねを自然長から5 cm伸ばしたとき、弾性力の大きさは？",
+                         answer: "80×0.05 = 4 Nです。")
+        case .firstLawThermodynamics:
+            return .init(introduction: "熱力学第一法則は、内部エネルギーの変化が熱と仕事によって決まることを表します。",
+                         explanation: "ここでは系に加えた熱をQ、系が外部へした仕事をWとします。この符号の約束で ΔU = Q−W です。外部から系に仕事をする場合、Wは負になります。",
+                         example: "気体が100 Jの熱を受け取り、外部に40 Jの仕事をすると、内部エネルギーは60 J増えます。",
+                         check: "気体が120 Jの熱を受け取り、外部に50 Jの仕事をしたとき、内部エネルギーの変化は？",
+                         answer: "120−50 = +70 Jです。")
+        case .wavePeriod:
+            return .init(introduction: "周期Tは1回振動するのにかかる時間、振動数fは1秒あたりの振動回数です。T = 1/f です。",
+                         explanation: "周期の単位はs、振動数の単位はHzです。振動数が2倍になると周期は半分になります。波長は空間的な1周期の長さなので、時間の周期と区別します。",
+                         example: "振動数5 Hzでは、1秒に5回振動するので周期は1/5 = 0.2 sです。",
+                         check: "振動数4 Hzの波の周期は？",
+                         answer: "1/4 = 0.25 sです。")
+        case .waveInterference:
+            return .init(introduction: "複数の波が重なると、変位は各波の変位の和になります。この重ね合わせによる強め合い・弱め合いを干渉といいます。",
+                         explanation: "同じ方向に同じ大きさの変位を与える波は強め合い、逆方向に同じ大きさの変位を与える波はその瞬間に打ち消し合います。重なりが終わると理想的な線形媒質では各波は進み続けます。",
+                         example: "ある位置で上向き3 cmの変位と下向き1 cmの変位が重なると、合成変位は上向き2 cmです。",
+                         check: "ある点で同じ大きさの上向きと下向きの変位が重なりました。その瞬間の合成変位は？",
+                         answer: "0です。波そのものが永遠に消えるという意味ではありません。")
+        case .parallelResistance:
+            return .init(introduction: "並列回路では各抵抗に同じ電圧がかかり、電流は枝分かれします。合成抵抗は 1/R = 1/R₁ + 1/R₂ です。",
+                         explanation: "正の抵抗を並列に加えると電流の通り道が増えるので、合成抵抗はどの単独抵抗よりも小さくなります。",
+                         example: "6 Ωと3 Ωの抵抗を並列にすると、1/R = 1/6+1/3 = 1/2 より2 Ωです。",
+                         check: "4 Ωと4 Ωの抵抗を並列につないだとき、合成抵抗は？",
+                         answer: "1/R = 1/4+1/4 = 1/2 より2 Ωです。")
         }
     }
 

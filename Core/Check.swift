@@ -110,6 +110,36 @@ public struct LessonCheck: Sendable {
                 ("6 J", false, "6は電力（W）です。使った時間を掛けてJにします。"),
                 ("240 J", false, "電圧と時間だけではエネルギーが得られません。電流も掛けます。"),
                 ("120 J", true, "P=12×0.5=6 W、E=6×20=120 Jです。")])
+        case .kineticFriction:
+            return build("動摩擦係数と垂直抗力から動摩擦力を求められる", [.force], [
+                ("150 N", false, "垂直抗力を係数で割るのではなく掛けます。"),
+                ("6 N", true, "0.20×30 = 6 Nです。"),
+                ("30 N", false, "垂直抗力と動摩擦力は別の力です。")])
+        case .springForce:
+            return build("伸びをmに換算し弾性力を計算できる", [.force], [
+                ("4 N", true, "5 cmは0.05 m。80×0.05 = 4 Nです。"),
+                ("400 N", false, "cmをmに換算する必要があります。"),
+                ("16 N", false, "ばね定数×伸び（m）で計算します。")])
+        case .firstLawThermodynamics:
+            return build("符号の約束を使って内部エネルギー変化を計算できる", [.heatCapacity, .work], [
+                ("+170 J", false, "系が外部にした仕事は系のエネルギーを減らします。"),
+                ("−70 J", false, "熱を受け取る量の方が大きいので増加します。"),
+                ("+70 J", true, "受け取った熱120 Jから外部への仕事50 Jを引きます。")])
+        case .wavePeriod:
+            return build("振動数と周期の逆数関係を使える", [.waveSpeed], [
+                ("4 s", false, "4は1秒あたりの振動数です。"),
+                ("0.25 s", true, "T = 1/f = 1/4 = 0.25 sです。"),
+                ("0.5 s", false, "振動数4 Hzは1秒に4回なので1回は1/4秒です。")])
+        case .waveInterference:
+            return build("重ね合わせによる合成変位を説明できる", [.waveSpeed], [
+                ("2倍", false, "同じ方向の変位が重なる場合の答えです。"),
+                ("永遠に波が消える", false, "その点・瞬間での合成変位を問うています。"),
+                ("0", true, "大きさが等しく向きが逆なので和は0です。")])
+        case .parallelResistance:
+            return build("並列抵抗の合成抵抗を求められる", [.ohmsLaw, .seriesResistance], [
+                ("2 Ω", true, "1/R=1/4+1/4=1/2 よりR=2 Ωです。"),
+                ("8 Ω", false, "抵抗値を直接足すのは直列回路です。"),
+                ("4 Ω", false, "同じ抵抗を並列に追加すると合成抵抗は半分になります。")])
         }
     }
 }

@@ -17,9 +17,11 @@ final class CheckTests: XCTestCase {
         let expected: [(LessonID, String)] = [
             (.heatCapacity, "0"), (.thermalEquilibrium, "1"), (.latentHeat, "2"),
             (.waveSpeed, "1"), (.soundFrequency, "0"), (.waveReflection, "2"),
-            (.ohmsLaw, "1"), (.seriesResistance, "0"), (.electricPower, "2")
+            (.ohmsLaw, "1"), (.seriesResistance, "0"), (.electricPower, "2"),
+            (.kineticFriction, "1"), (.springForce, "0"), (.firstLawThermodynamics, "2"),
+            (.wavePeriod, "1"), (.waveInterference, "2"), (.parallelResistance, "0")
         ]
-        XCTAssertEqual(LessonID.allCases.count, 18)
+        XCTAssertEqual(LessonID.allCases.count, 24)
         for (lesson, correctID) in expected {
             let check = LessonCheck.check(for: lesson)
             XCTAssertEqual(check.choices.first(where: { $0.isCorrect })?.id, correctID)
