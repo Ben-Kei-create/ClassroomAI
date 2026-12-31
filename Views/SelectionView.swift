@@ -80,6 +80,11 @@ struct SelectionView: View {
     }
 
     @ViewBuilder private var homeSections: some View {
+        Section("物理ミニ実験") {
+            NavigationLink { PhysicsLabView() } label: {
+                Label("4分野の関係式を操作する", systemImage: "chart.xyaxis.line")
+            }
+        }
         Section("横断理解チェック") {
             NavigationLink { ConceptQuizView() } label: {
                 Label("別問題12問に挑戦", systemImage: "list.bullet.clipboard")
