@@ -80,6 +80,11 @@ struct SelectionView: View {
     }
 
     @ViewBuilder private var homeSections: some View {
+        Section("学習履歴の管理") {
+            NavigationLink { SessionHistoryView() } label: {
+                Label("会話履歴を確認・再開", systemImage: "clock")
+            }
+        }
         Section("公式・法則カード") {
             NavigationLink { FormulaReferenceView() } label: {
                 Label("24テーマの公式・単位・条件", systemImage: "function")
