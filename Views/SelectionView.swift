@@ -80,6 +80,13 @@ struct SelectionView: View {
     }
 
     @ViewBuilder private var homeSections: some View {
+        Section("横断理解チェック") {
+            NavigationLink { ConceptQuizView() } label: {
+                Label("別問題12問に挑戦", systemImage: "list.bullet.clipboard")
+            }
+            Text("4分野の理解を、学習済みの確認問題とは異なる設問で確かめます。")
+                .font(.caption).foregroundStyle(.secondary)
+        }
         if !suggestions.isEmpty {
             Section("次に学ぶおすすめ") {
                 ForEach(suggestions) { suggestion in
