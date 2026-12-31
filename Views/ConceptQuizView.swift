@@ -3,6 +3,11 @@ import ClassroomCore
 
 struct ConceptQuizView: View {
     @State private var run = ConceptQuizRun()
+    @State private var records: [ConceptRecord] = []
+    @State private var errorMessage: String?
+    @State private var historyVisible = false
+    @State private var confirmReset = false
+    private let store = LocalConceptStore.applicationSupport
     private let topics = MockData.subjects.flatMap(\.units).flatMap(\.classrooms).flatMap(\.topics)
 
     var body: some View {
@@ -15,13 +20,18 @@ struct ConceptQuizView: View {
                 } else {
                     summary
                 }
-                Text("この確認は自己学習用です。結果は保存されず、既存の選択・計算問題の成績には反映しません。")
+                if let errorMessage { Text(errorMessage).font(.caption).foregroundStyle(.red) }
+                Text("この確認は自己学習用です。完了した結果を任意で保存できます。同じ問題の結果であり、選択・計算問題の成績や習熟度には反映しません。")
                     .font(.caption).foregroundStyle(.secondary)
             }
             .padding()
         }
         .navigationTitle("横断理解チェック")
         .navigationBarTitleDisplayMode(.inline)
+        .onAppear(perform: reload)
+        .toolbar { Button("保存記録") { historyVisible = true } }
+        .sheet(isPresented: $historyVisible) { historySheet }
+
     }
 
     private func questionContent(_ question: ConceptQuestion) -> some View {
@@ -65,7 +75,59 @@ struct ConceptQuizView: View {
                     NavigationLink(value: topic) { Text(topic.name) }
                 }
             }
+            if records.contains(where: { $0.id == run.id }) {
+                Label("この結果は保存済み", systemImage: "checkmark.circle")
+            } else {
+                Button("今回の結果を端末に保存", action: saveResult).buttonStyle(.borderedProminent)
+            }
             Button("もう一度挑戦") { run = ConceptQuizRun() }.buttonStyle(.bordered)
         }
+    }
+    private var historySheet: some View {
+        NavigationStack {
+            List {
+                Section("保存した横断理解チェック") {
+                    if records.isEmpty { Text("保存済みの結果はありません。") }
+                    ForEach(records.reversed()) { record in
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(record.savedAt, style: .date).font(.caption)
+                            Text("\(record.correctCount) / \(record.answers.count) 問正解").font(.headline)
+                            let missed = topics.filter { record.missedLessons.contains($0.id) }.map(\.name)
+                            if !missed.isEmpty {
+                                Text("見直す教材： " + missed.joined(separator: "・")).font(.caption)
+                            }
+                        }
+                    }
+                    if let errorMessage { Text(errorMessage).font(.caption).foregroundStyle(.red) }
+                }
+                Section {
+                    Text("同一版の問題を繰り返した結果です。学習到達度の評価ではありません。")
+                        .font(.caption).foregroundStyle(.secondary)
+                    Button("横断チェックの全保存記録を削除", role: .destructive) { confirmReset = true }
+                }
+            }
+            .navigationTitle("保存記録")
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("閉じる") { historyVisible = false } } }
+            .confirmationDialog("横断チェックの保存記録だけを削除しますか？", isPresented: $confirmReset) {
+                Button("削除", role: .destructive, action: resetHistory)
+                Button("キャンセル", role: .cancel) {}
+            }
+        }
+    }
+
+    private func reload() {
+        do { records = try store.load(); errorMessage = nil }
+        catch { errorMessage = "保存記録を読み込めません。上書きは行いません。" }
+    }
+
+    private func saveResult() {
+        guard let record = ConceptRecord(run: run) else { return }
+        do { records = try store.save(record); errorMessage = nil }
+        catch { errorMessage = "結果を保存できません。既存の記録を変更しません。" }
+    }
+
+    private func resetHistory() {
+        do { try store.removeAll(); records = []; errorMessage = nil }
+        catch { errorMessage = "保存記録を削除できませんでした。" }
     }
 }

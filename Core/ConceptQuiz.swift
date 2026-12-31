@@ -65,8 +65,9 @@ public struct ConceptQuestion: Identifiable, Sendable {
     ]
 }
 
-/// A transient quiz, no claims about stored mastery. Only first responses count.
+/// A quiz run, no claims about stored mastery. Only first responses count.
 public struct ConceptQuizRun: Sendable {
+    public let id = UUID()
     public let questions: [ConceptQuestion]
     public private(set) var answers: [String: String] = [:]
     public private(set) var index = 0
