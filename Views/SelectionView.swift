@@ -80,6 +80,11 @@ struct SelectionView: View {
     }
 
     @ViewBuilder private var homeSections: some View {
+        Section("公式・法則カード") {
+            NavigationLink { FormulaReferenceView() } label: {
+                Label("24テーマの公式・単位・条件", systemImage: "function")
+            }
+        }
         Section("物理ミニ実験") {
             NavigationLink { PhysicsLabView() } label: {
                 Label("4分野の関係式を操作する", systemImage: "chart.xyaxis.line")
