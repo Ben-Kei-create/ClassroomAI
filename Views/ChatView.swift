@@ -51,6 +51,11 @@ struct ChatView: View {
         .navigationTitle(topic.name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            NavigationLink {
+                ExplanationPracticeView(topic: topic)
+            } label: {
+                Image(systemName: "text.bubble").accessibilityLabel("自分の言葉で説明")
+            }
             if NumericPractice.exercise(for: topic.id) != nil {
                 Button("計算練習") { showNumericPractice = true }
             }
@@ -88,7 +93,7 @@ struct ChatView: View {
     
     private var inputArea: some View {
         VStack(spacing: 8) {
-            Text("収録済み教材を表示します。自由質問のAI回答は未対応です。選択式問題だけを採点します。").font(.caption).foregroundStyle(.secondary)
+            Text("収録済み教材を表示します。自由質問のAI回答は未対応です。この画面では選択式問題を採点します。").font(.caption).foregroundStyle(.secondary)
             if let error = viewModel.errorMessage { Text(error).font(.caption).foregroundStyle(.red) }
             if viewModel.canRetry { Button("教材を再試行") { viewModel.retry() } }
             if viewModel.session == nil && viewModel.errorMessage != nil { Button("履歴を再読込") { viewModel.startLesson(topic: topic, teacher: selectedTeacher) } }
