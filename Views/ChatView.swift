@@ -100,6 +100,7 @@ struct ChatView: View {
             if let session = viewModel.session {
                 if let last = session.checkAttempts?.last {
                     Label(last.isCorrect ? "直近の回答：正解" : "直近の回答：誤答", systemImage: last.isCorrect ? "checkmark.circle" : "arrow.clockwise").font(.caption)
+                        .accessibilityIdentifier("lesson-last-result")
                 } else if session.revealedAnswer {
                     Label("解答を閲覧済み（未採点）", systemImage: "book").font(.caption)
                 }
@@ -108,6 +109,7 @@ struct ChatView: View {
                         _ = viewModel.sendMessage(text: "", tag: .understood, teacher: selectedTeacher)
                     }
                     .buttonStyle(.bordered)
+                    .accessibilityIdentifier("lesson-check-start")
                     .disabled(!viewModel.canSend)
                 }
             }
@@ -116,6 +118,7 @@ struct ChatView: View {
                     ForEach(LessonCheck.check(for: topic.id).choices) { choice in
                         Button(choice.text) { viewModel.answerChoice(choice.id) }
                             .buttonStyle(.bordered)
+                            .accessibilityIdentifier("lesson-choice-" + choice.id)
                     }
                     Button("解答を見る（採点なし）") { viewModel.revealAnswer() }
                         .font(.caption)

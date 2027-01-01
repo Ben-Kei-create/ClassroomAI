@@ -26,8 +26,24 @@ targets:
         SWIFT_VERSION: "5.0"
         MARKETING_VERSION: "0.1.0"
         CURRENT_PROJECT_VERSION: 1
+  ClassroomAIUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - Tests/UITests
+    dependencies:
+      - target: ClassroomAI
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.benkeicreate.classroomai.uitests
+        SWIFT_VERSION: "5.0"
 schemes:
   ClassroomAI:
     build:
       targets:
         ClassroomAI: all
+        ClassroomAIUITests: [test]
+    test:
+      targets:
+        - ClassroomAIUITests

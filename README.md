@@ -4,7 +4,7 @@ iOS 16+ の高校物理の収録教材プロトタイプです。力学11テー�
 
 ## 開発
 
-Xcode 16+ と XcodeGen 2.44.1 を使用し、`xcodegen generate --spec project.yml` でプロジェクトを生成します。`swift test` は教材の単体テストです。GitHub ActionsでiOS Simulator向けのビルドを実行する設定を用意しました。
+Xcode 16+ と XcodeGen 2.44.1 を使用し、`xcodegen generate --spec project.yml` でプロジェクトを生成します。`swift test` は教材の単体テストです。GitHub ActionsでiOS Simulator向けのビルドと、オフライン教材のUIスモーク試験を実行する設定を用意しました。旧100項目の実装状況と残課題は [対応棚卸し](docs/roadmap-audit.md)。
 署名、正式なBundle ID、iOS Simulator及び実機動作は別途確認が必要です。
 
 ## 変更点

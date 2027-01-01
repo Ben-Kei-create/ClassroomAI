@@ -47,6 +47,7 @@ struct SessionHistoryView: View {
                 ForEach(filtered) { record in
                     if let topic = topic(record.lesson) {
                         NavigationLink(value: topic) { row(topic, record) }
+                            .accessibilityIdentifier("history-lesson-" + record.lesson.rawValue)
                             .swipeActions {
                                 Button(role: .destructive) {
                                     pendingDeletion = record.lesson

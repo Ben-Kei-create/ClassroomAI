@@ -84,6 +84,7 @@ struct SelectionView: View {
             NavigationLink { SessionHistoryView() } label: {
                 Label("会話履歴を確認・再開", systemImage: "clock")
             }
+            .accessibilityIdentifier("history-list")
         }
         Section("公式・法則カード") {
             NavigationLink { FormulaReferenceView() } label: {
@@ -110,6 +111,7 @@ struct SelectionView: View {
                             Button { selectedNumeric = topic } label: { suggestionRow(topic, action: suggestion.action) }
                         } else {
                             NavigationLink(value: topic) { suggestionRow(topic, action: suggestion.action) }
+                                .accessibilityIdentifier("suggestion-" + suggestion.id)
                         }
                     }
                 }
