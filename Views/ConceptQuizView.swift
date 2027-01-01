@@ -72,7 +72,8 @@ struct ConceptQuizView: View {
             } else {
                 Text("見直す教材").font(.headline)
                 ForEach(topics.filter { run.missedLessons.contains($0.id) }) { topic in
-                    NavigationLink(value: topic) { Text(topic.name) }
+                    NavigationLink { ChatView(topic: topic) } label: { Text(topic.name) }
+                            .accessibilityIdentifier("concept-related-" + topic.id.rawValue)
                 }
             }
             if records.contains(where: { $0.id == run.id }) {

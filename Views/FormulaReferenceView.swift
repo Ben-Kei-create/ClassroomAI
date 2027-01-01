@@ -19,6 +19,7 @@ struct FormulaReferenceView: View {
                                     Text(card.recall).font(.caption).foregroundStyle(.secondary)
                                 }
                             }
+                            .accessibilityIdentifier("formula-card-" + card.lesson.rawValue)
                         }
                     }
                 }
@@ -44,6 +45,7 @@ private struct FormulaRecallView: View {
                     .font(.subheadline).foregroundStyle(.secondary)
                 Button(revealed ? "答えを隠す" : "公式・法則を見る") { revealed.toggle() }
                     .buttonStyle(.borderedProminent)
+                    .accessibilityIdentifier("formula-reveal")
                     .accessibilityAddTraits(revealed ? .isSelected : [])
                 if revealed {
                     Text(card.relationship).font(.title2.monospaced().bold())
@@ -51,7 +53,8 @@ private struct FormulaRecallView: View {
                     section("成立する条件", card.condition)
                     section("よくある誤解", card.caution)
                     if let topic {
-                        NavigationLink(value: topic) { Text("詳しく学ぶ： " + topic.name) }
+                        NavigationLink { ChatView(topic: topic) } label: { Text("詳しく学ぶ： " + topic.name) }
+                            .accessibilityIdentifier("formula-related-" + topic.id.rawValue)
                     }
                 }
                 Text("自己学習用の参照カードです。採点や履歴保存は行いません。").font(.caption).foregroundStyle(.secondary)

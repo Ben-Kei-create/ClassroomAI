@@ -90,11 +90,13 @@ struct SelectionView: View {
             NavigationLink { FormulaReferenceView() } label: {
                 Label("24テーマの公式・単位・条件", systemImage: "function")
             }
+            .accessibilityIdentifier("formula-list")
         }
         Section("物理ミニ実験") {
             NavigationLink { PhysicsLabView() } label: {
                 Label("4分野の関係式を操作する", systemImage: "chart.xyaxis.line")
             }
+            .accessibilityIdentifier("lab-list")
         }
         Section("横断理解チェック") {
             NavigationLink { ConceptQuizView() } label: {

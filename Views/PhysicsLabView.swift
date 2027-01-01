@@ -13,6 +13,7 @@ struct PhysicsLabView: View {
                             Text(lab.formula).font(.caption).foregroundStyle(.secondary)
                         }
                     }
+                    .accessibilityIdentifier("lab-card-" + lab.id)
                 }
             }
             Text("理想化した関係式を操作するシミュレーションです。実験測定値ではありません。")
@@ -56,7 +57,8 @@ private struct PhysicsLabDetail: View {
                 Button("初期値に戻す") { x = lab.defaultX; parameter = lab.defaultParameter }
                     .buttonStyle(.bordered)
                 if let topic {
-                    NavigationLink(value: topic) { Text("関連教材： " + topic.name) }
+                    NavigationLink { ChatView(topic: topic) } label: { Text("関連教材： " + topic.name) }
+                            .accessibilityIdentifier("lab-related-" + topic.id.rawValue)
                 }
             }
             .padding()

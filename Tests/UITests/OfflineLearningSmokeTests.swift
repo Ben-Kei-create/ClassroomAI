@@ -69,6 +69,46 @@ final class OfflineLearningSmokeTests: XCTestCase {
         XCTAssertTrue(offline.exists)
     }
     @MainActor
+    func testRelatedLearningRoutesReturnToRealLessonScreen() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-privacyNoticeSeenV1", "YES"]
+        app.launch()
+
+        tapRoute("formula-list", in: app)
+        XCTAssertTrue(app.navigationBars["公式・法則カード"].waitForExistence(timeout: 10))
+        tapRoute("formula-card-acceleration", in: app)
+        XCTAssertTrue(app.navigationBars["平均加速度"].waitForExistence(timeout: 10))
+        tapRoute("formula-reveal", in: app)
+        XCTAssertTrue(app.staticTexts["成立する条件"].waitForExistence(timeout: 10))
+        tapRoute("formula-related-acceleration", in: app)
+        XCTAssertTrue(app.navigationBars["加速度"].waitForExistence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(app.buttons["lesson-check-start"].waitForExistence(timeout: 10), app.debugDescription)
+
+        app.terminate()
+        app.launch()
+        tapRoute("lab-list", in: app)
+        XCTAssertTrue(app.navigationBars["物理ミニ実験"].waitForExistence(timeout: 10))
+        tapRoute("lab-card-heat", in: app)
+        XCTAssertTrue(app.navigationBars["水を温める熱量"].waitForExistence(timeout: 10))
+        tapRoute("lab-related-heatCapacity", in: app)
+        XCTAssertTrue(app.navigationBars["比熱と熱量"].waitForExistence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(app.buttons["lesson-check-start"].waitForExistence(timeout: 10), app.debugDescription)
+    }
+
+    @MainActor
+    private func tapRoute(_ identifier: String, in app: XCUIApplication) {
+        let element = app.descendants(matching: .any).matching(identifier: identifier).firstMatch
+        for _ in 0..<5 {
+            if element.exists && element.isHittable { break }
+            app.swipeUp()
+        }
+        let hittable = element.exists && element.isHittable
+        if !hittable { attachDiagnostic(in: app, name: "Route unavailable " + identifier) }
+        XCTAssertTrue(hittable, app.debugDescription)
+        element.tap()
+    }
+
+    @MainActor
     private func assertResult(_ expected: String, in app: XCUIApplication) {
         let label = app.descendants(matching: .any)
             .matching(NSPredicate(format: "identifier == %@ AND label CONTAINS %@", "lesson-last-result", expected)).firstMatch
