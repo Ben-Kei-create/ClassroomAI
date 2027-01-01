@@ -35,7 +35,7 @@ private struct PhysicsLabDetail: View {
     }
 
     private var topic: Topic? {
-        MockData.subjects.flatMap(\.units).flatMap(\.classrooms).flatMap(\.topics).first { $0.id == lab.lesson }
+        BundledCurriculum.subjects.flatMap(\.units).flatMap(\.classrooms).flatMap(\.topics).first { $0.id == lab.lesson }
     }
 
     var body: some View {

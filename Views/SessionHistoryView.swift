@@ -24,7 +24,7 @@ struct SessionHistoryView: View {
     @State private var confirmDeletion = false
 
     private let store = LocalSessionStore.applicationSupport
-    private let topics = MockData.subjects.flatMap(\.units).flatMap(\.classrooms).flatMap(\.topics)
+    private let topics = BundledCurriculum.subjects.flatMap(\.units).flatMap(\.classrooms).flatMap(\.topics)
 
     private var filtered: [SessionSummary] {
         let ids = domain.map { selected in Set(FormulaCard.all.filter { $0.domain == selected }.map(\.lesson)) }

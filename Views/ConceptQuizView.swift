@@ -8,7 +8,7 @@ struct ConceptQuizView: View {
     @State private var historyVisible = false
     @State private var confirmReset = false
     private let store = LocalConceptStore.applicationSupport
-    private let topics = MockData.subjects.flatMap(\.units).flatMap(\.classrooms).flatMap(\.topics)
+    private let topics = BundledCurriculum.subjects.flatMap(\.units).flatMap(\.classrooms).flatMap(\.topics)
 
     var body: some View {
         ScrollView {

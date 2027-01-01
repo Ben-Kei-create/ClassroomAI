@@ -3,7 +3,7 @@ import ClassroomCore
 
 struct LessonRecapView: View {
     let recap: LessonRecap
-    private let topics = MockData.subjects.flatMap(\.units).flatMap(\.classrooms).flatMap(\.topics)
+    private let topics = BundledCurriculum.subjects.flatMap(\.units).flatMap(\.classrooms).flatMap(\.topics)
 
     private var resultText: String {
         switch recap.result {

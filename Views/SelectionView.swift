@@ -2,7 +2,7 @@ import SwiftUI
 import ClassroomCore
 
 struct SelectionView: View {
-    let subjects = MockData.subjects
+    let subjects = BundledCurriculum.subjects
     @State private var progress: [LessonID: LessonProgress] = [:]
     @State private var numeric: [LessonID: NumericReview] = [:]
     @State private var searchQuery = ""
@@ -38,7 +38,11 @@ struct SelectionView: View {
     var body: some View {
         NavigationStack {
             List {
-                if !searchQuery.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                if BundledCurriculum.hasLoadError {
+                    Section("教材を読み込めません") {
+                        Text("収録データを確認できませんでした。保存済みの学習記録は変更していません。")
+                    }
+                } else if !searchQuery.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                     Section("教材検索") {
                         if matchingTopics.isEmpty { Text("一致する教材がありません。") }
                         ForEach(matchingTopics) { topic in
@@ -60,8 +64,11 @@ struct SelectionView: View {
             .onChange(of: scenePhase) { phase in if phase == .active { refresh() } }
             .refreshable { refresh() }
             .navigationDestination(for: Unit.self) { unit in
-                List(unit.classrooms) { classroom in
-                    NavigationLink(value: classroom) { Text(classroom.name) }
+                List {
+                    Section("単元の目標") { Text(unit.objective).accessibilityIdentifier("curriculum-unit-objective") }
+                    ForEach(unit.classrooms) { classroom in
+                        NavigationLink(value: classroom) { Text(classroom.name) }
+                    }
                 }
                 .navigationTitle(unit.name)
             }
@@ -159,6 +166,7 @@ struct SelectionView: View {
                         Label(unit.name + "（準備中）", systemImage: "lock").foregroundStyle(.secondary)
                     } else {
                         NavigationLink(value: unit) { Text(unit.name) }
+                            .accessibilityIdentifier("curriculum-unit-" + unit.id)
                     }
                 }
             }

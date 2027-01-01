@@ -135,6 +135,19 @@ final class OfflineLearningSmokeTests: XCTestCase {
     }
 
     @MainActor
+    func testUnitObjectiveLoadsFromBundledCurriculum() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-privacyNoticeSeenV1", "YES"]
+        app.launch()
+        tapRoute("curriculum-unit-heat", in: app)
+        XCTAssertTrue(app.navigationBars["熱"].waitForExistence(timeout: 10), app.debugDescription)
+        let objective = app.descendants(matching: .any).matching(
+            NSPredicate(format: "identifier == %@ AND label CONTAINS %@", "curriculum-unit-objective", "熱量・状態変化")).firstMatch
+        XCTAssertTrue(objective.waitForExistence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "熱量と状態変化")).firstMatch.waitForExistence(timeout: 10))
+    }
+
+    @MainActor
     private func assertSelectedUnit(_ expected: String, in app: XCUIApplication) {
         let selected = app.descendants(matching: .any).matching(
             NSPredicate(format: "identifier == %@ AND label == %@", "numeric-selected-unit", "選択した単位： " + expected)).firstMatch

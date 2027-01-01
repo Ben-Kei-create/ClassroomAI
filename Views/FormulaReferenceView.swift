@@ -34,7 +34,7 @@ private struct FormulaRecallView: View {
     let card: FormulaCard
     @State private var revealed = false
     private var topic: Topic? {
-        MockData.subjects.flatMap(\.units).flatMap(\.classrooms).flatMap(\.topics).first { $0.id == card.lesson }
+        BundledCurriculum.subjects.flatMap(\.units).flatMap(\.classrooms).flatMap(\.topics).first { $0.id == card.lesson }
     }
 
     var body: some View {
