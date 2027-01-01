@@ -48,7 +48,15 @@ final class OfflineLearningSmokeTests: XCTestCase {
         XCTAssertTrue(app.navigationBars["会話履歴"].waitForExistence(timeout: 10))
         let saved = app.descendants(matching: .any).matching(identifier: "history-lesson-uniformMotion").firstMatch
         XCTAssertTrue(saved.waitForExistence(timeout: 10))
+        // Before opening the lesson, prove that the persisted summary has the
+        // actual counts (one correct of two attempts), not just a row identifier.
+        let summary = app.descendants(matching: .any).matching(
+            NSPredicate(format: "label CONTAINS %@", "正解 1 / 2 回")
+        ).firstMatch
+        XCTAssertTrue(summary.waitForExistence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(saved.isHittable, app.debugDescription)
         saved.tap()
+        assertLessonNavigation(in: app)
         assertResult("正解", in: app)
 
         app.tabBars.buttons["設定"].tap()
@@ -64,6 +72,26 @@ final class OfflineLearningSmokeTests: XCTestCase {
     private func assertResult(_ expected: String, in app: XCUIApplication) {
         let label = app.descendants(matching: .any)
             .matching(NSPredicate(format: "identifier == %@ AND label CONTAINS %@", "lesson-last-result", expected)).firstMatch
-        XCTAssertTrue(label.waitForExistence(timeout: 10))
+        let exists = label.waitForExistence(timeout: 15)
+        if !exists { attachDiagnostic(in: app, name: "Missing saved result") }
+        XCTAssertTrue(exists, app.debugDescription)
+    }
+    @MainActor
+    private func assertLessonNavigation(in app: XCUIApplication) {
+        let reached = app.navigationBars["等速直線運動"].waitForExistence(timeout: 15)
+        if !reached { attachDiagnostic(in: app, name: "History navigation did not reach lesson") }
+        XCTAssertTrue(reached, app.debugDescription)
+    }
+
+    @MainActor
+    private func attachDiagnostic(in app: XCUIApplication, name: String) {
+        let image = XCTAttachment(screenshot: app.screenshot())
+        image.name = name
+        image.lifetime = .keepAlways
+        add(image)
+        let hierarchy = XCTAttachment(string: app.debugDescription)
+        hierarchy.name = name + " accessibility hierarchy"
+        hierarchy.lifetime = .keepAlways
+        add(hierarchy)
     }
 }

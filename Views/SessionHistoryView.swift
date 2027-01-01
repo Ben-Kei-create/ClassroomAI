@@ -46,7 +46,7 @@ struct SessionHistoryView: View {
                 if filtered.isEmpty { Text("該当する保存履歴はありません。") }
                 ForEach(filtered) { record in
                     if let topic = topic(record.lesson) {
-                        NavigationLink(value: topic) { row(topic, record) }
+                        NavigationLink { ChatView(topic: topic) } label: { row(topic, record) }
                             .accessibilityIdentifier("history-lesson-" + record.lesson.rawValue)
                             .swipeActions {
                                 Button(role: .destructive) {
@@ -67,7 +67,7 @@ struct SessionHistoryView: View {
                 Section("読み込めない履歴（更新日不明）") {
                     ForEach(snapshot.unavailable, id: \.self) { lesson in
                         if let topic = topic(lesson) {
-                            NavigationLink(value: topic) { Label(topic.name, systemImage: "exclamationmark.triangle") }
+                            NavigationLink { ChatView(topic: topic) } label: { Label(topic.name, systemImage: "exclamationmark.triangle") }
                         }
                     }
                     Text("履歴の読み込みに失敗しました。自動で変更・削除することはありません。")
@@ -96,7 +96,7 @@ struct SessionHistoryView: View {
             Text(topic.name).font(.headline)
             Text("最終更新： " + record.updatedAt.formatted(date: .abbreviated, time: .shortened))
                 .font(.caption).foregroundStyle(.secondary)
-            Text("正解 \\(record.correctCount) / \\(record.attemptCount) 回・メッセージ \\(record.messageCount) 件")
+            Text("正解 \(record.correctCount) / \(record.attemptCount) 回・メッセージ \(record.messageCount) 件")
                 .font(.caption).foregroundStyle(.secondary)
             if record.isInterrupted {
                 Label("中断した授業を再開可能", systemImage: "pause.circle").font(.caption)
