@@ -82,6 +82,21 @@ final class OfflineLearningSmokeTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["成立する条件"].waitForExistence(timeout: 10))
         tapRoute("formula-related-acceleration", in: app)
         XCTAssertTrue(app.navigationBars["加速度"].waitForExistence(timeout: 10), app.debugDescription)
+        let check = app.buttons["lesson-check-start"]
+        XCTAssertTrue(check.waitForExistence(timeout: 10), app.debugDescription)
+        expectation(for: NSPredicate(format: "enabled == true"), evaluatedWith: check)
+        waitForExpectations(timeout: 10)
+        check.tap()
+        tapRoute("lesson-choice-0", in: app)
+        assertResult("誤答", in: app)
+        tapRoute("lesson-recap", in: app)
+        XCTAssertTrue(app.navigationBars["学習の振り返り"].waitForExistence(timeout: 10), app.debugDescription)
+        let recapResult = app.descendants(matching: .any).matching(
+            NSPredicate(format: "identifier == %@ AND label CONTAINS %@", "recap-result", "誤答")).firstMatch
+        XCTAssertTrue(recapResult.waitForExistence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "recap-feedback").firstMatch.waitForExistence(timeout: 10))
+        tapRoute("recap-prerequisite-uniformMotion", in: app)
+        assertLessonNavigation(in: app)
         XCTAssertTrue(app.buttons["lesson-check-start"].waitForExistence(timeout: 10), app.debugDescription)
 
         app.terminate()

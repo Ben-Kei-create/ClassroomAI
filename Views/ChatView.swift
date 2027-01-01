@@ -85,6 +85,14 @@ struct ChatView: View {
           }
           Text("目標："+LessonCheck.check(for: topic.id).objective)
             .accessibilityLabel("学習目標："+LessonCheck.check(for: topic.id).objective)
+          if let session = viewModel.session {
+              NavigationLink {
+                  LessonRecapView(recap: LessonRecap(session: session))
+              } label: {
+                  Label("振り返り・前提教材", systemImage: "list.bullet.rectangle")
+              }
+              .accessibilityIdentifier("lesson-recap")
+          }
         }
         .font(.caption)
         .foregroundColor(.secondary)
