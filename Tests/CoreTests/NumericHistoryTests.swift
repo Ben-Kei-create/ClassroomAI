@@ -23,6 +23,14 @@ final class NumericHistoryTests: XCTestCase {
         XCTAssertEqual(NumericReview(lesson: .force, history: record, now: now.addingTimeInterval(86400)).status, .reviewNeeded)
     }
 
+    func testWrongUnitIsNotCorrectEvidence() {
+        var record = NumericHistory(lesson: .force)
+        XCTAssertTrue(record.record(.wrongUnit, assisted: false, now: now))
+        XCTAssertEqual(record.attempts.count, 1)
+        XCTAssertFalse(record.attempts[0].isCorrect)
+        XCTAssertEqual(NumericReview(lesson: .force, history: record, now: now).status, .reviewNeeded)
+    }
+
     func testStorageRoundtripAndSeparateDeletion() throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: root) }

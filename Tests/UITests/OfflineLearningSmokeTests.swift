@@ -108,6 +108,35 @@ final class OfflineLearningSmokeTests: XCTestCase {
         tapRoute("lab-related-heatCapacity", in: app)
         XCTAssertTrue(app.navigationBars["比熱と熱量"].waitForExistence(timeout: 10), app.debugDescription)
         XCTAssertTrue(app.buttons["lesson-check-start"].waitForExistence(timeout: 10), app.debugDescription)
+
+        tapRoute("lesson-numeric-practice", in: app)
+        XCTAssertTrue(app.navigationBars["計算練習"].waitForExistence(timeout: 10))
+        let answer = app.textFields["numeric-answer"]
+        XCTAssertTrue(answer.waitForExistence(timeout: 10))
+        answer.tap()
+        answer.typeText("5.04")
+        tapRoute("numeric-unit", in: app)
+        let incorrectUnit = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "m")).firstMatch
+        XCTAssertTrue(incorrectUnit.waitForExistence(timeout: 10), app.debugDescription)
+        incorrectUnit.tap()
+        tapRoute("numeric-grade", in: app)
+        assertNumericResult("単位を見直しましょう", in: app)
+
+        tapRoute("numeric-unit", in: app)
+        let convertedUnit = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "kJ")).firstMatch
+        XCTAssertTrue(convertedUnit.waitForExistence(timeout: 10), app.debugDescription)
+        convertedUnit.tap()
+        tapRoute("numeric-grade", in: app)
+        assertNumericResult("正解", in: app)
+    }
+
+    @MainActor
+    private func assertNumericResult(_ expected: String, in app: XCUIApplication) {
+        let result = app.descendants(matching: .any).matching(
+            NSPredicate(format: "identifier == %@ AND label CONTAINS %@", "numeric-result", expected)).firstMatch
+        let exists = result.waitForExistence(timeout: 10)
+        if !exists { attachDiagnostic(in: app, name: "Numeric result " + expected) }
+        XCTAssertTrue(exists, app.debugDescription)
     }
 
     @MainActor

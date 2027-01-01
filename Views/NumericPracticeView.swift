@@ -6,7 +6,9 @@ struct NumericPracticeView: View {
     let exercise: NumericPractice
     private let store = LocalNumericStore.applicationSupport
     @Environment(\.dismiss) private var dismiss
+    @FocusState private var answerFocused: Bool
     @State private var answer = ""
+    @State private var submittedUnit = ""
     @State private var result: NumericResult?
     @State private var hintVisible = false
     @State private var explanationVisible = false
@@ -21,26 +23,43 @@ struct NumericPracticeView: View {
                 VStack(alignment: .leading, spacing: 18) {
                     Text("別の計算問題に挑戦").font(.title2.bold())
                     Text(exercise.prompt).font(.headline)
-                    Text("数値だけを入力してください。単位は右に表示しています。符号と小数点も使えます。")
+                    Text("数値を入力し、適切な単位を選びましょう。符号・小数点も使えます。同じ物理量の対応単位は換算して判定します。")
                         .font(.subheadline).foregroundStyle(.secondary)
                     HStack {
                         TextField("数値", text: $answer)
                             .textFieldStyle(.roundedBorder)
                             .keyboardType(.numbersAndPunctuation)
+                            .focused($answerFocused)
                             .accessibilityLabel("数値解答")
+                            .accessibilityIdentifier("numeric-answer")
                             .onChange(of: answer) { _ in result = nil }
-                        Text(exercise.unit).font(.headline)
+                        Picker("単位", selection: $submittedUnit) {
+                            Text("単位を選択").tag("")
+                            ForEach(exercise.unitOptions, id: \.self) { option in
+                                Text(option).tag(option)
+                            }
+                        }
+                        .pickerStyle(.menu)
+                        .accessibilityIdentifier("numeric-unit")
+                        .onChange(of: submittedUnit) { _ in result = nil; answerFocused = false }
                     }
                     Button("採点する", action: grade)
                         .buttonStyle(.borderedProminent)
-                        .disabled(answer.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || result != nil)
+                        .accessibilityIdentifier("numeric-grade")
+                        .disabled(answer.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || submittedUnit.isEmpty || result != nil)
                     if let result {
                         switch result {
                         case .correct:
                             Label("正解", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
+                                .accessibilityIdentifier("numeric-result")
                             Text(exercise.explanation)
+                        case .wrongUnit:
+                            Label("単位を見直しましょう", systemImage: "ruler")
+                                .accessibilityIdentifier("numeric-result")
+                            Text("求める物理量の単位と次元を考えましょう。")
                         case .incorrect:
                             Label("もう一度考えてみましょう", systemImage: "arrow.clockwise")
+                                .accessibilityIdentifier("numeric-result")
                             Text(exercise.hint)
                         case .invalid:
                             Text("数値として読み取れません。例：−3、12.5。単位・分数・数式は入力しません。")
@@ -77,7 +96,8 @@ struct NumericPracticeView: View {
     }
 
     private func grade() {
-        let evaluated = exercise.evaluate(answer)
+        answerFocused = false
+        let evaluated = exercise.evaluate(answer, submittedUnit: submittedUnit)
         result = evaluated
         guard evaluated != .invalid else { return }
         do {

@@ -58,6 +58,7 @@ struct ChatView: View {
             }
             if NumericPractice.exercise(for: topic.id) != nil {
                 Button("計算練習") { showNumericPractice = true }
+                    .accessibilityIdentifier("lesson-numeric-practice")
             }
             Button("履歴削除", role: .destructive) { confirmReset = true }
         }

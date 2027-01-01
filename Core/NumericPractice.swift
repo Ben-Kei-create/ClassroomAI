@@ -1,10 +1,10 @@
 import Foundation
 
 public enum NumericResult: Equatable, Sendable {
-    case invalid, incorrect, correct
+    case invalid, incorrect, wrongUnit, correct
 }
 
-/// A second, independently authored calculation task. All answers use the unit shown.
+/// A second calculation task with an explicit, canonical unit and supported alternatives.
 public struct NumericPractice: Sendable {
     public let prompt: String
     public let unit: String
@@ -13,16 +13,47 @@ public struct NumericPractice: Sendable {
     public let hint: String
     public let explanation: String
 
+    /// Supported units are deliberately bounded to each question and its physical dimension.
+    private var conversions: [(symbol: String, factor: Double, offset: Double)] {
+        let base = (symbol: unit, factor: 1.0, offset: 0.0)
+        switch unit {
+        case "m": return [base, ("cm", 0.01, 0)]
+        case "m/s": return [base, ("km/h", 1.0 / 3.6, 0)]
+        case "m/s²": return [base, ("cm/s²", 0.01, 0)]
+        case "J": return [base, ("kJ", 1000, 0)]
+        case "℃": return [base, ("K", 1, -273.15)]
+        case "Hz": return [base, ("kHz", 1000, 0)]
+        case "V": return [base, ("mV", 0.001, 0)]
+        case "N": return [base, ("kN", 1000, 0)]
+        case "s": return [base, ("ms", 0.001, 0)]
+        case "Ω": return [base, ("kΩ", 1000, 0)]
+        default: return [base]
+        }
+    }
+
+    /// Two plausible incompatible units are included so the learner must check dimension.
+    public var unitOptions: [String] {
+        let alternatives = conversions.map { $0.symbol }
+        let distractors = ["m", "s", "Hz", "J", "N", "W", "V", "A", "Ω"].filter { !alternatives.contains($0) }
+        return (alternatives + Array(distractors.prefix(2))).sorted()
+    }
+
     public func evaluate(_ input: String) -> NumericResult {
+        evaluate(input, submittedUnit: unit)
+    }
+
+    public func evaluate(_ input: String, submittedUnit: String) -> NumericResult {
         let trimmed = input.trimmingCharacters(in: .whitespacesAndNewlines)
-        // Accept conventional decimal notation (including full-width digits/signs).
-        // Units are rendered separately; grouping separators and expressions are rejected.
         let normalized = trimmed.applyingTransform(.fullwidthToHalfwidth, reverse: false)?
             .replacingOccurrences(of: "−", with: "-") ?? trimmed
         guard normalized.utf8.count <= 32,
               normalized.range(of: #"^[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)$"#, options: .regularExpression) != nil,
               let number = Double(normalized), number.isFinite else { return .invalid }
-        return abs(number - expected) <= tolerance ? .correct : .incorrect
+        guard !submittedUnit.isEmpty else { return .invalid }
+        guard let conversion = conversions.first(where: { $0.symbol == submittedUnit }) else { return .wrongUnit }
+        let canonical = number * conversion.factor + conversion.offset
+        guard canonical.isFinite else { return .invalid }
+        return abs(canonical - expected) <= tolerance ? .correct : .incorrect
     }
 
     private static func build(_ prompt: String, _ unit: String, _ expected: Double, _ tolerance: Double = 0.001, _ hint: String, _ explanation: String) -> NumericPractice {

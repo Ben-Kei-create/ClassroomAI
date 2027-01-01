@@ -44,4 +44,35 @@ final class NumericPracticeTests: XCTestCase {
             XCTAssertEqual(exercise.evaluate(input), .invalid, input)
         }
     }
+    func testExplicitUnitsAndCanonicalTolerance() throws {
+        let fixtures: [(LessonID, String, String)] = [
+            (.uniformMotion, "-1200", "cm"), (.acceleration, "-300", "cm/s²"),
+            (.freeFall, "52.92", "km/h"), (.heatCapacity, "5.04", "kJ"),
+            (.thermalEquilibrium, "313.15", "K"), (.waveSpeed, "0.03", "kHz"),
+            (.ohmsLaw, "6000", "mV"), (.springForce, "0.006", "kN"),
+            (.wavePeriod, "400", "ms"), (.parallelResistance, "0.004", "kΩ")
+        ]
+        for (lesson, number, unit) in fixtures {
+            let exercise = try XCTUnwrap(NumericPractice.exercise(for: lesson))
+            XCTAssertTrue(exercise.unitOptions.contains(unit))
+            XCTAssertEqual(exercise.evaluate(number, submittedUnit: unit), .correct, lesson.rawValue)
+            let incompatible = try XCTUnwrap(exercise.unitOptions.first { $0 != exercise.unit && $0 != unit })
+            XCTAssertEqual(exercise.evaluate(number, submittedUnit: incompatible), .wrongUnit)
+            XCTAssertEqual(exercise.evaluate(number, submittedUnit: ""), .invalid)
+            XCTAssertEqual(exercise.evaluate("NaN", submittedUnit: unit), .invalid)
+        }
+        let heat = try XCTUnwrap(NumericPractice.exercise(for: .heatCapacity))
+        XCTAssertEqual(heat.evaluate("5.04005", submittedUnit: "kJ"), .correct)
+        XCTAssertEqual(heat.evaluate("5.041", submittedUnit: "kJ"), .incorrect)
+        XCTAssertEqual(heat.evaluate("5040", submittedUnit: "m"), .wrongUnit)
+    }
+
+    func testEveryExerciseOffersDistinctUnitOptions() {
+        for exercise in LessonID.allCases.compactMap(NumericPractice.exercise) {
+            XCTAssertTrue(exercise.unitOptions.contains(exercise.unit))
+            XCTAssertEqual(Set(exercise.unitOptions).count, exercise.unitOptions.count)
+            XCTAssertEqual(exercise.unitOptions.count, 4)
+            XCTAssertEqual(exercise.evaluate(String(exercise.expected), submittedUnit: exercise.unit), .correct)
+        }
+    }
 }
