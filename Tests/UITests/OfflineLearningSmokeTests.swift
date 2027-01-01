@@ -115,19 +115,32 @@ final class OfflineLearningSmokeTests: XCTestCase {
         XCTAssertTrue(answer.waitForExistence(timeout: 10))
         answer.tap()
         answer.typeText("5.04")
-        tapRoute("numeric-unit", in: app)
-        let incorrectUnit = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "m")).firstMatch
-        XCTAssertTrue(incorrectUnit.waitForExistence(timeout: 10), app.debugDescription)
-        incorrectUnit.tap()
+        tapRoute("numeric-finish-input", in: app)
+        // Unit options are explicit app buttons, not labels that may match
+        // the software keyboard. Check selection and enabled state before grading.
+        let grade = app.buttons["numeric-grade"]
+        XCTAssertTrue(grade.waitForExistence(timeout: 10))
+        XCTAssertFalse(grade.isEnabled)
+        tapRoute("numeric-unit-option-m", in: app)
+        assertSelectedUnit("m", in: app)
+        XCTAssertTrue(grade.isEnabled)
         tapRoute("numeric-grade", in: app)
         assertNumericResult("単位を見直しましょう", in: app)
 
-        tapRoute("numeric-unit", in: app)
-        let convertedUnit = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "kJ")).firstMatch
-        XCTAssertTrue(convertedUnit.waitForExistence(timeout: 10), app.debugDescription)
-        convertedUnit.tap()
+        tapRoute("numeric-unit-option-kJ", in: app)
+        assertSelectedUnit("kJ", in: app)
+        XCTAssertTrue(grade.isEnabled)
         tapRoute("numeric-grade", in: app)
         assertNumericResult("正解", in: app)
+    }
+
+    @MainActor
+    private func assertSelectedUnit(_ expected: String, in app: XCUIApplication) {
+        let selected = app.descendants(matching: .any).matching(
+            NSPredicate(format: "identifier == %@ AND label == %@", "numeric-selected-unit", "選択した単位： " + expected)).firstMatch
+        let exists = selected.waitForExistence(timeout: 10)
+        if !exists { attachDiagnostic(in: app, name: "Unit selection " + expected) }
+        XCTAssertTrue(exists, app.debugDescription)
     }
 
     @MainActor

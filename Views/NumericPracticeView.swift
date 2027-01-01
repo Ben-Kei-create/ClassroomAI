@@ -33,15 +33,28 @@ struct NumericPracticeView: View {
                             .accessibilityLabel("数値解答")
                             .accessibilityIdentifier("numeric-answer")
                             .onChange(of: answer) { _ in result = nil }
-                        Picker("単位", selection: $submittedUnit) {
-                            Text("単位を選択").tag("")
+                        Button("入力を確定") { answerFocused = false }
+                            .buttonStyle(.bordered)
+                            .accessibilityIdentifier("numeric-finish-input")
+                    }
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("単位を選択").font(.headline)
+                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 112))], spacing: 10) {
                             ForEach(exercise.unitOptions, id: \.self) { option in
-                                Text(option).tag(option)
+                                Button {
+                                    selectUnit(option)
+                                } label: {
+                                    Label(option, systemImage: submittedUnit == option ? "checkmark.circle.fill" : "circle")
+                                        .frame(maxWidth: .infinity, minHeight: 44)
+                                }
+                                .buttonStyle(.bordered)
+                                .accessibilityIdentifier("numeric-unit-option-" + option)
+                                .accessibilityAddTraits(submittedUnit == option ? .isSelected : [])
                             }
                         }
-                        .pickerStyle(.menu)
-                        .accessibilityIdentifier("numeric-unit")
-                        .onChange(of: submittedUnit) { _ in result = nil; answerFocused = false }
+                        Text(submittedUnit.isEmpty ? "未選択" : "選択した単位： " + submittedUnit)
+                            .font(.caption).foregroundStyle(.secondary)
+                            .accessibilityIdentifier("numeric-selected-unit")
                     }
                     Button("採点する", action: grade)
                         .buttonStyle(.borderedProminent)
@@ -81,6 +94,7 @@ struct NumericPracticeView: View {
                 }
                 .padding()
             }
+            .scrollDismissesKeyboard(.interactively)
             .navigationTitle("計算練習")
             .onAppear(perform: reload)
             .confirmationDialog("計算練習の記録だけを削除しますか？", isPresented: $confirmReset) {
@@ -93,6 +107,15 @@ struct NumericPracticeView: View {
     private func reload() {
         do { history = try store.load(lesson); errorMessage = nil }
         catch { errorMessage = "記録を読み込めません。データは上書きされません。" }
+    }
+
+    private func selectUnit(_ option: String) {
+        guard exercise.unitOptions.contains(option) else { return }
+        answerFocused = false
+        if submittedUnit != option {
+            submittedUnit = option
+            result = nil
+        }
     }
 
     private func grade() {
