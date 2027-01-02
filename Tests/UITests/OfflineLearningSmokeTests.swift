@@ -23,6 +23,9 @@ final class OfflineLearningSmokeTests: XCTestCase {
         suggestion.tap()
         XCTAssertTrue(app.navigationBars["等速直線運動"].waitForExistence(timeout: 10))
 
+        let opening = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "今回考えること：速度と時間から変位を求める")).firstMatch
+        XCTAssertTrue(opening.waitForExistence(timeout: 10), app.debugDescription)
+
         let start = app.buttons["lesson-check-start"]
         XCTAssertTrue(start.waitForExistence(timeout: 10))
         let enabled = NSPredicate(format: "enabled == true")

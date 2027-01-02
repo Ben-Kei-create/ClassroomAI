@@ -41,6 +41,29 @@ public struct CurriculumCatalog: Codable, Sendable {
         topics.first { $0.id == id }
     }
 
+    /// Topic-specific guidance; self-reported tags are not evidence of mastery.
+    public func response(for id: LessonID, feedback: LessonFeedback, freeText: String) throws -> String {
+        guard let topic = topic(id) else { throw CatalogError.invalidLessonCoverage }
+        let content = topic.content
+        switch feedback {
+        case .start:
+            return "今回考えること：\(topic.initialPrompt)\n到達目標：\(topic.assessment.objective)\n\n"
+                + content.response(to: .start, freeText: "")
+                + "\n\n確認問題で理由も確かめましょう。"
+        case .unsure:
+            return "説明と例題を見比べましょう。\n\n" + content.explanation + "\n\n" + content.example
+                + "\n\nどの数量が変わり、どの条件が同じかを考えてみましょう。"
+        case .confused:
+            let prerequisites = topic.assessment.prerequisites.compactMap { self.topic($0) }
+            let foundation = prerequisites.first.map { "前提の見直し：\($0.name)\n\($0.content.introduction)\n\n" } ?? ""
+            return "まず用語と条件から確認しましょう。\n\n" + foundation + content.introduction
+                + "\n\n" + content.example
+                + "\n\nまだ難しければ「振り返り・前提教材」から復習できます。"
+        case .understood, .question:
+            return content.response(to: feedback, freeText: freeText)
+        }
+    }
+
     /// Exactly the same validated resource is used by navigation and grading.
     public static let bundledResult: Result<CurriculumCatalog, Error> = Result {
         try loadBundled()

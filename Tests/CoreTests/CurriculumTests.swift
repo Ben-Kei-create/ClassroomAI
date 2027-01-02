@@ -115,6 +115,42 @@ final class CurriculumTests: XCTestCase {
         XCTAssertTrue(try XCTUnwrap(catalog.topic(.uniformMotion)).content.answer.contains("+20 m"))
     }
 
+    func testTopicGuidanceUsesRealPromptAndDistinctSelfReportRoutes() throws {
+        let catalog = try CurriculumCatalog.loadBundled()
+        for topic in catalog.topics {
+            func response(_ tag: LessonFeedback) throws -> String {
+                try catalog.response(for: topic.id, feedback: tag, freeText: "private text")
+            }
+            let start = try response(.start)
+            XCTAssertTrue(start.contains(topic.initialPrompt))
+            XCTAssertTrue(start.contains(topic.assessment.objective))
+            let unsure = try response(.unsure)
+            let confused = try response(.confused)
+            XCTAssertNotEqual(unsure, confused)
+            XCTAssertTrue(unsure.contains(topic.content.explanation))
+            XCTAssertTrue(confused.contains(topic.content.introduction))
+            if let prerequisiteID = topic.assessment.prerequisites.first {
+                let prerequisite = try XCTUnwrap(catalog.topic(prerequisiteID))
+                XCTAssertTrue(confused.contains(prerequisite.content.introduction))
+            }
+            XCTAssertTrue(try response(.understood).contains(topic.content.check))
+            XCTAssertTrue(try response(.question).contains("解析できません"))
+            for tag in [LessonFeedback.start, .understood, .unsure, .confused, .question] {
+                XCTAssertFalse(try response(tag).contains("private text"))
+            }
+            var session = LessonSession(lesson: topic.id, title: topic.name)
+            XCTAssertTrue(session.finish(start))
+            XCTAssertTrue(session.queue(feedback: .confused, rawText: "", displayTag: "わからない"))
+            XCTAssertTrue(session.finish(confused))
+            XCTAssertFalse(session.showAnswer)
+            XCTAssertNil(session.checkAttempts)
+            XCTAssertTrue(session.queue(feedback: .understood, rawText: "", displayTag: "理解できた"))
+            XCTAssertTrue(session.finish(try response(.understood)))
+            XCTAssertTrue(session.showAnswer)
+            XCTAssertNil(session.checkAttempts)
+        }
+    }
+
     func testRejectsInvalidAssessmentAndCyclicPrerequisites() throws {
         let catalog = try CurriculumCatalog.loadBundled()
         let original = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(catalog)) as? [String: Any])

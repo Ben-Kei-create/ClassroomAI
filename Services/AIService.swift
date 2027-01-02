@@ -10,9 +10,6 @@ struct OfflineLessonService: LessonService {
     func response(for lesson: LessonID, feedback: LessonFeedback, freeText: String) async throws -> String {
         try Task.checkCancellation()
         let catalog = try CurriculumCatalog.bundledResult.get()
-        guard let content = catalog.topic(lesson)?.content else {
-            throw CurriculumCatalog.CatalogError.invalidLessonCoverage
-        }
-        return content.response(to: feedback, freeText: freeText)
+        return try catalog.response(for: lesson, feedback: feedback, freeText: freeText)
     }
 }
