@@ -62,6 +62,20 @@ final class OfflineLearningSmokeTests: XCTestCase {
         assertLessonNavigation(in: app)
         assertResult("正解", in: app)
 
+        tapRoute("lesson-recap", in: app)
+        XCTAssertTrue(app.navigationBars["学習の振り返り"].waitForExistence(timeout: 10))
+        let first = app.descendants(matching: .any).matching(
+            NSPredicate(format: "identifier == %@ AND label CONTAINS %@", "recap-first-attempt", "誤答")).firstMatch
+        for _ in 0..<3 {
+            if first.exists && first.isHittable { break }
+            app.swipeUp()
+        }
+        XCTAssertTrue(first.waitForExistence(timeout: 10), app.debugDescription)
+        let correction = app.descendants(matching: .any).matching(identifier: "recap-corrected").firstMatch
+        if !correction.exists { app.swipeUp() }
+        XCTAssertTrue(correction.waitForExistence(timeout: 10), app.debugDescription)
+        tapRoute("recap-explanation", in: app)
+        XCTAssertTrue(app.staticTexts["自分の言葉で説明する"].waitForExistence(timeout: 10), app.debugDescription)
         app.tabBars.buttons["設定"].tap()
         XCTAssertTrue(app.navigationBars["設定"].waitForExistence(timeout: 10))
         let offline = app.staticTexts["オフライン教材版"]

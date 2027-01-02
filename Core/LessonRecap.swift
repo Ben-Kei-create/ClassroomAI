@@ -10,6 +10,9 @@ public struct LessonRecap: Sendable {
     public let result: Result
     public let attemptCount: Int
     public let correctCount: Int
+    /// First recorded answer, not necessarily unaided or first exposure.
+    public let firstAttemptCorrect: Bool?
+    public let correctedAfterError: Bool
     public let latestChoiceFeedback: String?
     public let prerequisites: [LessonID]
     public let isInterrupted: Bool
@@ -23,6 +26,8 @@ public struct LessonRecap: Sendable {
         let attempts = session.checkAttempts ?? []
         attemptCount = attempts.count
         correctCount = attempts.filter(\.isCorrect).count
+        firstAttemptCorrect = attempts.first?.isCorrect
+        correctedAfterError = attempts.last?.isCorrect == true && attempts.dropLast().contains { !$0.isCorrect }
         if let last = attempts.last {
             result = last.isCorrect ? .correct : .incorrect
             latestChoiceFeedback = check.choices.first { $0.id == last.choiceID }?.feedback

@@ -49,7 +49,7 @@ public struct CurriculumCatalog: Codable, Sendable {
         case .start:
             return "今回考えること：\(topic.initialPrompt)\n到達目標：\(topic.assessment.objective)\n\n"
                 + content.response(to: .start, freeText: "")
-                + "\n\n確認問題で理由も確かめましょう。"
+                + "\n\n確認問題の正解を目指し、最後に自分の言葉で理由を説明できるか確かめましょう。"
         case .unsure:
             return "説明と例題を見比べましょう。\n\n" + content.explanation + "\n\n" + content.example
                 + "\n\nどの数量が変わり、どの条件が同じかを考えてみましょう。"
