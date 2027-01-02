@@ -93,8 +93,9 @@ public struct LessonSession: Codable, Equatable, Sendable {
 
     @discardableResult
     public mutating func reveal(now: Date = Date()) -> Bool {
-        guard showAnswer, pending == nil else { return false }
-        messages.append(.init(text: PhysicsLesson.lesson(lesson).answer, sender: .tutor, timestamp: now))
+        guard showAnswer, pending == nil,
+              let content = try? CurriculumCatalog.bundledResult.get().topic(lesson)?.content else { return false }
+        messages.append(.init(text: content.answer, sender: .tutor, timestamp: now))
         showAnswer = false
         revealedAnswer = true
         updatedAt = now

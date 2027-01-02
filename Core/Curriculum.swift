@@ -23,6 +23,8 @@ public struct CurriculumTopic: Codable, Identifiable, Hashable, Sendable {
     public let id: LessonID
     public let name: String
     public let initialPrompt: String
+    public let content: PhysicsLesson
+    public let assessment: LessonCheck
 }
 
 public struct CurriculumCatalog: Codable, Sendable {
@@ -31,6 +33,15 @@ public struct CurriculumCatalog: Codable, Sendable {
 
     public var topics: [CurriculumTopic] {
         subjects.flatMap(\.units).flatMap(\.classrooms).flatMap(\.topics)
+    }
+
+    public func topic(_ id: LessonID) -> CurriculumTopic? {
+        topics.first { $0.id == id }
+    }
+
+    /// Exactly the same validated resource is used by navigation and grading.
+    public static let bundledResult: Result<CurriculumCatalog, Error> = Result {
+        try loadBundled()
     }
 
     public static func loadBundled() throws -> CurriculumCatalog {
@@ -47,7 +58,7 @@ public struct CurriculumCatalog: Codable, Sendable {
     }
 
     private func validate() throws {
-        guard schemaVersion == 1 else { throw CatalogError.unsupportedSchema }
+        guard schemaVersion == 2 else { throw CatalogError.unsupportedSchema }
         func populated(_ text: String) -> Bool {
             !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         }
@@ -74,9 +85,40 @@ public struct CurriculumCatalog: Codable, Sendable {
               topics.allSatisfy({ populated($0.name) && populated($0.initialPrompt) }) else {
             throw CatalogError.emptyContent
         }
+
+        // Validate lesson payload as well as navigation metadata, without ever
+        // consulting the public entry points (which use this same catalog).
+        for topic in topics {
+            let content = topic.content
+            let assessment = topic.assessment
+            guard [content.introduction, content.explanation, content.example, content.check, content.answer, assessment.objective].allSatisfy(populated),
+                  assessment.choices.allSatisfy({ populated($0.text) && populated($0.feedback) }) else {
+                throw CatalogError.emptyContent
+            }
+            guard assessment.choices.map(\.id) == ["0", "1", "2"],
+                  assessment.choices.filter(\.isCorrect).count == 1,
+                  Set(assessment.choices.map(\.text)).count == 3 else {
+                throw CatalogError.invalidAssessment
+            }
+            let prerequisites = assessment.prerequisites
+            guard Set(prerequisites).count == prerequisites.count,
+                  !prerequisites.contains(topic.id),
+                  Set(prerequisites).isSubset(of: Set(lessonIDs)) else {
+                throw CatalogError.invalidPrerequisites
+            }
+        }
+        let graph = Dictionary(uniqueKeysWithValues: topics.map { ($0.id, $0.assessment.prerequisites) })
+        func visit(_ id: LessonID, ancestors: Set<LessonID>) throws {
+            guard !ancestors.contains(id) else { throw CatalogError.invalidPrerequisites }
+            for prerequisite in graph[id] ?? [] {
+                try visit(prerequisite, ancestors: ancestors.union([id]))
+            }
+        }
+        for lesson in lessonIDs { try visit(lesson, ancestors: []) }
     }
 
     public enum CatalogError: Error, Equatable {
         case missingResource, unsupportedSchema, invalidIdentifiers, invalidLessonCoverage, emptyContent
+        case invalidAssessment, invalidPrerequisites
     }
 }

@@ -9,6 +9,10 @@ protocol LessonService: Sendable {
 struct OfflineLessonService: LessonService {
     func response(for lesson: LessonID, feedback: LessonFeedback, freeText: String) async throws -> String {
         try Task.checkCancellation()
-        return PhysicsLesson.lesson(lesson).response(to: feedback, freeText: freeText)
+        let catalog = try CurriculumCatalog.bundledResult.get()
+        guard let content = catalog.topic(lesson)?.content else {
+            throw CurriculumCatalog.CatalogError.invalidLessonCoverage
+        }
+        return content.response(to: feedback, freeText: freeText)
     }
 }

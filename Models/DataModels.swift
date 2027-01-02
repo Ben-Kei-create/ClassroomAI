@@ -61,9 +61,7 @@ struct StudentAnswer {
 
 // MARK: - 収録済みカリキュラム
 enum BundledCurriculum {
-    static let result: Result<CurriculumCatalog, Error> = Result {
-        try CurriculumCatalog.loadBundled()
-    }
+    static let result = CurriculumCatalog.bundledResult
 
     static var subjects: [Subject] {
         (try? result.get().subjects) ?? []
