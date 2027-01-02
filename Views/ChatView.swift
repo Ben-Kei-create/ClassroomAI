@@ -7,6 +7,7 @@ import ClassroomCore
 struct ChatView: View {
     let topic: Topic
     
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @StateObject private var viewModel = ChatViewModel()
     @AppStorage("selectedTeacher") private var selectedTeacherRawValue: String = Teacher.logical.rawValue
     
@@ -20,33 +21,21 @@ struct ChatView: View {
     }
     
     var body: some View {
-        VStack {
-            // ヘッダー
-            headerView
-            
-            // チャットメッセージ表示エリア
-            ScrollViewReader { proxy in // iOS 14+
-                ScrollView {
-                    LazyVStack(spacing: 12) {
-                        ForEach(viewModel.messages) { message in
-                            ChatBubble(message: message, teacher: selectedTeacher)
-                                .id(message.id)
-                        }
-                        if viewModel.isAITyping {
-                            ChatBubble(message: ChatMessage(text: "...", sender: .tutor), teacher: selectedTeacher)
-                        }
+        Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                accessibleLesson
+            } else {
+                VStack {
+                    headerView
+                    ScrollViewReader { proxy in
+                        ScrollView { messageList }
+                            .onChange(of: viewModel.messages.count) { _ in
+                                withAnimation { proxy.scrollTo(viewModel.messages.last?.id, anchor: .bottom) }
+                            }
                     }
-                    .padding(.horizontal)
-                }
-                .onChange(of: viewModel.messages.count) { _ in // iOS 14+
-                    withAnimation {
-                        proxy.scrollTo(viewModel.messages.last?.id, anchor: .bottom)
-                    }
+                    inputArea
                 }
             }
-            
-            // 入力エリア
-            inputArea
         }
         .navigationTitle(topic.name)
         .navigationBarTitleDisplayMode(.inline)
@@ -77,6 +66,50 @@ struct ChatView: View {
         .onDisappear { viewModel.stop() }
     }
     
+    // At accessibility sizes, a fixed composer can consume the whole screen.
+    // Give the complete lesson and all response controls a single scroll surface.
+    private var accessibleLesson: some View {
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(spacing: 16) {
+                    headerView
+                    messageList
+                    inputArea.id("lesson-input")
+                }
+            }
+            .safeAreaInset(edge: .bottom) {
+                Button {
+                    withAnimation { proxy.scrollTo("lesson-input", anchor: .top) }
+                } label: {
+                    Label("回答・入力へ", systemImage: "arrow.down")
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                }
+                .buttonStyle(.borderedProminent)
+                .padding(8)
+                .background(.thinMaterial)
+                .accessibilityIdentifier("lesson-accessible-input")
+            }
+            .onChange(of: viewModel.messages.count) { _ in
+                if let last = viewModel.messages.last {
+                    withAnimation { proxy.scrollTo(last.id, anchor: .top) }
+                }
+            }
+        }
+    }
+
+    private var messageList: some View {
+        LazyVStack(spacing: 12) {
+            ForEach(viewModel.messages) { message in
+                ChatBubble(message: message, teacher: selectedTeacher)
+                    .id(message.id)
+            }
+            if viewModel.isAITyping {
+                ChatBubble(message: ChatMessage(text: "...", sender: .tutor), teacher: selectedTeacher)
+            }
+        }
+        .padding(.horizontal)
+    }
+
     private var headerView: some View {
         VStack(spacing: 4) {
           HStack {
@@ -133,22 +166,12 @@ struct ChatView: View {
                         .font(.caption)
                 }
             }
-            // 理解度タグ
-            HStack {
-                ForEach([UnderstandingTag.understood, .soSo, .notUnderstood, .question], id: \.self) { tag in
-                    Button(tag.rawValue) {
-                        selectedTag = tag // タグ選択時にselectedTagを更新
-                        if inputText.isEmpty && tag != .question { // テキストが空の場合はタグのみで送信
-                            sendMessage()
-                        }
-                    }
-                    .font(.caption)
-                    .buttonStyle(.bordered)
-                    .disabled(!viewModel.canSend)
-                    .accessibilityAddTraits(selectedTag == tag ? .isSelected : [])
-                }
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(spacing: 8) { understandingButtons }
+            } else {
+                HStack { understandingButtons }
             }
-            
+
             // テキスト入力と送信
             HStack {
                 TextField("メッセージを入力...", text: $inputText, axis: .vertical) // iOS 16+
@@ -161,6 +184,7 @@ struct ChatView: View {
                     Image(systemName: "arrow.up.circle.fill")
                         .font(.title)
                 }
+                .accessibilityLabel("メッセージを送信")
                 .disabled(!viewModel.canSend || inputText.count > 1000 || (inputText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && selectedTag == .question)) // テキストが空で、かつタグが質問の場合は無効
             }
         }
@@ -168,6 +192,23 @@ struct ChatView: View {
         .background(.thinMaterial)
     }
     
+    private var understandingButtons: some View {
+        ForEach([UnderstandingTag.understood, .soSo, .notUnderstood, .question], id: \.self) { tag in
+            Button {
+                selectedTag = tag
+                if inputText.isEmpty && tag != .question { sendMessage() }
+            } label: {
+                Text(tag.rawValue)
+                    .frame(maxWidth: dynamicTypeSize.isAccessibilitySize ? .infinity : nil,
+                           minHeight: dynamicTypeSize.isAccessibilitySize ? 44 : nil)
+            }
+            .font(.caption)
+            .buttonStyle(.bordered)
+            .disabled(!viewModel.canSend)
+            .accessibilityAddTraits(selectedTag == tag ? .isSelected : [])
+        }
+    }
+
     private func sendMessage() { // 引数からtagを削除
         guard viewModel.sendMessage(text: inputText, tag: selectedTag, teacher: selectedTeacher) else { return }
         inputText = ""

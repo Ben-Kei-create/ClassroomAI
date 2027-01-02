@@ -82,6 +82,7 @@ struct SelectionView: View {
                     }
                     ForEach(unit.classrooms) { classroom in
                         NavigationLink(value: classroom) { Text(classroom.name) }
+                            .accessibilityIdentifier("curriculum-classroom-" + classroom.id)
                     }
                 }
                 .navigationTitle(unit.name)
@@ -89,6 +90,7 @@ struct SelectionView: View {
             .navigationDestination(for: Classroom.self) { classroom in
                 List(classroom.topics) { topic in
                     NavigationLink(value: topic) { topicRow(topic) }
+                        .accessibilityIdentifier("classroom-topic-" + topic.id.rawValue)
                 }
                 .navigationTitle(classroom.name)
                 .onAppear(perform: refresh)

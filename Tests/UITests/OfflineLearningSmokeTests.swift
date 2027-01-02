@@ -172,6 +172,41 @@ final class OfflineLearningSmokeTests: XCTestCase {
     }
 
     @MainActor
+    func testMaximumTextLessonCanReachAndGradeChoice() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-privacyNoticeSeenV1", "YES", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+        app.launch()
+
+        tapRoute("curriculum-unit-mechanics", in: app, maxSwipes: 15)
+        tapRoute("curriculum-classroom-fall", in: app, maxSwipes: 12)
+        tapRoute("classroom-topic-freeFall", in: app)
+        let jump = app.buttons["lesson-accessible-input"]
+        XCTAssertTrue(jump.waitForExistence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(jump.isHittable)
+        jump.tap()
+        let start = app.buttons["lesson-check-start"]
+        for _ in 0..<10 {
+            if start.exists && start.isHittable { break }
+            app.swipeUp()
+        }
+        XCTAssertTrue(start.exists && start.isHittable, app.debugDescription)
+        expectation(for: NSPredicate(format: "enabled == true"), evaluatedWith: start)
+        waitForExpectations(timeout: 10)
+        start.tap()
+        XCTAssertTrue(jump.waitForExistence(timeout: 10), app.debugDescription)
+        jump.tap()
+        tapRoute("lesson-choice-1", in: app, maxSwipes: 12)
+        jump.tap()
+        let result = app.descendants(matching: .any).matching(
+            NSPredicate(format: "identifier == %@ AND label CONTAINS %@", "lesson-last-result", "正解")).firstMatch
+        for _ in 0..<10 {
+            if result.exists && result.isHittable { break }
+            app.swipeUp()
+        }
+        XCTAssertTrue(result.exists && result.isHittable, app.debugDescription)
+    }
+
+    @MainActor
     private func assertSelectedUnit(_ expected: String, in app: XCUIApplication) {
         let selected = app.descendants(matching: .any).matching(
             NSPredicate(format: "identifier == %@ AND label == %@", "numeric-selected-unit", "選択した単位： " + expected)).firstMatch
@@ -190,9 +225,9 @@ final class OfflineLearningSmokeTests: XCTestCase {
     }
 
     @MainActor
-    private func tapRoute(_ identifier: String, in app: XCUIApplication) {
+    private func tapRoute(_ identifier: String, in app: XCUIApplication, maxSwipes: Int = 5) {
         let element = app.descendants(matching: .any).matching(identifier: identifier).firstMatch
-        for _ in 0..<5 {
+        for _ in 0..<maxSwipes {
             if element.exists && element.isHittable { break }
             app.swipeUp()
         }
