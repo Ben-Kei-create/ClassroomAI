@@ -5,7 +5,7 @@ import XCTest
 final class CurriculumTests: XCTestCase {
     func testBundledCatalogPreservesStableHierarchyAndCoverage() throws {
         let catalog = try CurriculumCatalog.loadBundled()
-        XCTAssertEqual(catalog.schemaVersion, 2)
+        XCTAssertEqual(catalog.schemaVersion, 3)
         XCTAssertEqual(catalog.subjects.map(\.id), ["basic", "physics"])
         XCTAssertEqual(catalog.subjects[0].units.map(\.id), ["mechanics", "heat", "waves", "electricity"])
         XCTAssertTrue(catalog.subjects[1].units.isEmpty)
@@ -20,6 +20,29 @@ final class CurriculumTests: XCTestCase {
         XCTAssertEqual(Set(catalog.topics.map(\.id)), Set(LessonID.allCases))
         XCTAssertEqual(catalog.topics.first?.name, "等速直線運動")
         XCTAssertTrue(catalog.subjects[0].units.allSatisfy { !$0.objective.isEmpty })
+    }
+
+    func testUnitPrerequisitesAreRealOptionalRelatedLessons() throws {
+        let catalog = try CurriculumCatalog.loadBundled()
+        let units = catalog.subjects[0].units
+        XCTAssertEqual(units.map(\.prerequisiteLessons), [[], [.work, .conservationEnergy], [.uniformMotion], [.work]])
+        for unit in units {
+            XCTAssertFalse(unit.prerequisiteNote.isEmpty)
+            for lesson in unit.prerequisiteLessons {
+                XCTAssertNotNil(catalog.topic(lesson))
+                XCTAssertFalse(unit.classrooms.flatMap(\.topics).contains { $0.id == lesson })
+            }
+        }
+        let original = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(catalog)) as? [String: Any])
+        for ids in [["work", "work"], ["heatCapacity"], ["unknownLesson"]] {
+            var document = original
+            var subjects = try XCTUnwrap(document["subjects"] as? [[String: Any]])
+            var units = try XCTUnwrap(subjects[0]["units"] as? [[String: Any]])
+            units[1]["prerequisiteLessons"] = ids
+            subjects[0]["units"] = units
+            document["subjects"] = subjects
+            XCTAssertThrowsError(try CurriculumCatalog.decode(JSONSerialization.data(withJSONObject: document)))
+        }
     }
 
     func testRejectsUnsupportedVersionDuplicateHierarchyAndMissingLessons() throws {

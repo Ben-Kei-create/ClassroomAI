@@ -10,6 +10,8 @@ public struct CurriculumUnit: Codable, Identifiable, Hashable, Sendable {
     public let id: String
     public let name: String
     public let objective: String
+    public let prerequisiteNote: String
+    public let prerequisiteLessons: [LessonID]
     public let classrooms: [CurriculumClassroom]
 }
 
@@ -58,7 +60,7 @@ public struct CurriculumCatalog: Codable, Sendable {
     }
 
     private func validate() throws {
-        guard schemaVersion == 2 else { throw CatalogError.unsupportedSchema }
+        guard schemaVersion == 3 else { throw CatalogError.unsupportedSchema }
         func populated(_ text: String) -> Bool {
             !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         }
@@ -86,6 +88,16 @@ public struct CurriculumCatalog: Codable, Sendable {
             throw CatalogError.emptyContent
         }
 
+        for unit in units {
+            let ownLessons = Set(unit.classrooms.flatMap(\.topics).map(\.id))
+            let prerequisites = Set(unit.prerequisiteLessons)
+            guard populated(unit.prerequisiteNote) else { throw CatalogError.emptyContent }
+            guard prerequisites.count == unit.prerequisiteLessons.count,
+                  prerequisites.isSubset(of: Set(lessonIDs)),
+                  prerequisites.isDisjoint(with: ownLessons) else {
+                throw CatalogError.invalidPrerequisites
+            }
+        }
         // Validate lesson payload as well as navigation metadata, without ever
         // consulting the public entry points (which use this same catalog).
         for topic in topics {

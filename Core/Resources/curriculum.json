@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "subjects": [
     {
       "id": "basic",
@@ -454,7 +454,9 @@
                 }
               ]
             }
-          ]
+          ],
+          "prerequisiteNote": "比例・符号・単位換算を使えると、速度と加速度を区別しやすくなります。",
+          "prerequisiteLessons": []
         },
         {
           "id": "heat",
@@ -618,6 +620,11 @@
                 }
               ]
             }
+          ],
+          "prerequisiteNote": "エネルギーが移動しても全体では保存される考え方と、仕事の意味を先に確認すると熱力学第一法則につながります。",
+          "prerequisiteLessons": [
+            "work",
+            "conservationEnergy"
           ]
         },
         {
@@ -819,6 +826,10 @@
                 }
               ]
             }
+          ],
+          "prerequisiteNote": "距離・時間・速さの関係を確認すると、波が伝わる速さと物体の振動を区別できます。",
+          "prerequisiteLessons": [
+            "uniformMotion"
           ]
         },
         {
@@ -983,6 +994,10 @@
                 }
               ]
             }
+          ],
+          "prerequisiteNote": "仕事・エネルギーの意味を確認すると、電力と電力量の違いを理解しやすくなります。",
+          "prerequisiteLessons": [
+            "work"
           ]
         }
       ]

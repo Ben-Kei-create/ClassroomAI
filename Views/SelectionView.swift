@@ -66,6 +66,20 @@ struct SelectionView: View {
             .navigationDestination(for: Unit.self) { unit in
                 List {
                     Section("単元の目標") { Text(unit.objective).accessibilityIdentifier("curriculum-unit-objective") }
+                    Section("学習前に確認すること") {
+                        Text(unit.prerequisiteNote)
+                            .accessibilityIdentifier("curriculum-unit-prerequisite")
+                        ForEach(unit.prerequisiteLessons, id: \.self) { lesson in
+                            if let prerequisite = topic(for: lesson) {
+                                NavigationLink(value: prerequisite) {
+                                    Label(prerequisite.name + "を復習", systemImage: "arrow.uturn.backward")
+                                }
+                                .accessibilityIdentifier("unit-prerequisite-" + lesson.rawValue)
+                            }
+                        }
+                        Text("復習は任意です。どの教材からでも学習できます。")
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
                     ForEach(unit.classrooms) { classroom in
                         NavigationLink(value: classroom) { Text(classroom.name) }
                     }

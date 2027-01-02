@@ -144,7 +144,14 @@ final class OfflineLearningSmokeTests: XCTestCase {
         let objective = app.descendants(matching: .any).matching(
             NSPredicate(format: "identifier == %@ AND label CONTAINS %@", "curriculum-unit-objective", "熱量・状態変化")).firstMatch
         XCTAssertTrue(objective.waitForExistence(timeout: 10), app.debugDescription)
-        XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "熱量と状態変化")).firstMatch.waitForExistence(timeout: 10))
+        XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "curriculum-unit-prerequisite").firstMatch.waitForExistence(timeout: 10))
+        tapRoute("unit-prerequisite-work", in: app)
+        XCTAssertTrue(app.navigationBars["仕事"].waitForExistence(timeout: 10), app.debugDescription)
+        app.navigationBars["仕事"].buttons.firstMatch.tap()
+        XCTAssertTrue(app.navigationBars["熱"].waitForExistence(timeout: 10), app.debugDescription)
+        let classroom = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "熱量と状態変化")).firstMatch
+        if !classroom.isHittable { app.swipeUp() }
+        XCTAssertTrue(classroom.waitForExistence(timeout: 10), app.debugDescription)
     }
 
     @MainActor
